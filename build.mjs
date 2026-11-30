@@ -1,0 +1,277 @@
+import { existsSync } from 'node:fs';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { carta, demos, dominio, redes, servicios, trabajos, whatsapp } from './contenido.mjs';
+
+const proyecto = fileURLToPath(new URL('.', import.meta.url));
+const publicos = join(proyecto, 'public');
+const salida = join(proyecto, 'dist');
+const origen = dominio ? new URL(dominio).origin : '';
+
+function esc(texto) {
+  return String(texto).replace(/[&<>"']/g, (caracter) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[caracter]);
+}
+
+function boton(texto, url, tipo = 'primario') {
+  return `<a class="boton boton--${tipo}" href="${esc(url)}">${esc(texto)}</a>`;
+}
+
+function contacto(tema = 'web') {
+  if (!/^\d{7,15}$/.test(whatsapp)) return `/contacto/?tema=${tema}`;
+  const mensajes = {
+    web: 'Hola, Lapso. Quiero consultar por una página web para mi negocio.',
+    beta: 'Hola, Lapso. Quiero consultar por la beta de AS ADMIN.',
+    automatizacion: 'Hola, Lapso. Quiero automatizar el WhatsApp de mi negocio.',
+    menu: 'Hola, Lapso. Quiero una carta digital con QR para mi local.',
+    seo: 'Hola, Lapso. Quiero consultar por SEO local para mi negocio.',
+    qr: 'Hola, Lapso. Quiero un QR para reseñas o redes de mi negocio.',
+    integraciones: 'Hola, Lapso. Quiero consultar por una integración a medida.',
+    general: 'Hola, Lapso. Quiero contarles qué necesito para mi negocio.',
+  };
+  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajes[tema])}`;
+}
+
+function marca(oscura = false) {
+  return `<a class="marca" href="/" aria-label="Lapso, inicio">
+    <img src="/img/${oscura ? 'simbolo-blanco' : 'simbolo-violeta'}.jpg" width="56" height="56" alt="">
+    <span><strong>LAPSO</strong><small>Software y automatización</small></span>
+  </a>`;
+}
+
+function encabezado(ruta) {
+  const enlaces = [['/#servicios', 'Servicios'], ['/as-admin/', 'AS ADMIN'], ['/portafolio/', 'Portafolio']];
+  const navegacion = enlaces.map(([url, texto]) => `<a href="${url}"${ruta === url ? ' aria-current="page"' : ''}>${texto}</a>`).join('');
+  return `<a class="salto" href="#contenido">Ir al contenido</a>
+  <header class="encabezado"><div class="contenedor encabezado__interior">
+    ${marca()}
+    <nav class="nav-escritorio" aria-label="Principal">${navegacion}${boton('Escribinos', contacto('general'))}</nav>
+    <details class="nav-movil"><summary>Menú</summary>
+      <nav aria-label="Principal">${navegacion}${boton('Escribinos', contacto('general'))}</nav>
+    </details>
+  </div></header>`;
+}
+
+const simbolosRedes = {
+  Facebook: '<path d="M14 21v-8h3l.5-3H14V8c0-1 .4-1.6 1.7-1.6H18V3.7a18 18 0 0 0-2.4-.2c-2.8 0-4.6 1.7-4.6 4.8V10H8v3h3v8Z" fill="currentColor"/>',
+  Instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.6" r="1" fill="currentColor"/>',
+  TikTok: '<path d="M16 3c.3 2.6 1.7 4 4 4.3v3.3a7.4 7.4 0 0 1-4-1.4v6.2a5.6 5.6 0 1 1-6.2-5.6v3.3a2.4 2.4 0 1 0 2.9 2.3V3Z" fill="currentColor"/>',
+};
+
+function iconosRedes() {
+  return `<div class="redes">${Object.entries(redes).map(([nombre, url]) => `<a href="${esc(url)}" aria-label="Lapso en ${nombre}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${simbolosRedes[nombre]}</svg></a>`).join('')}</div>`;
+}
+
+function pie() {
+  return `<footer class="pie"><div class="contenedor">
+    <div class="pie__principal"><div>${marca(true)}<p>Web oficial de Lapso<br>Antes AS BIT</p></div>
+      <div><p class="pie__redes">Redes sociales</p>${iconosRedes()}</div>
+    </div>
+    <div class="pie__legal"><p>© 2026 Lapso. Todos los derechos reservados.</p><nav aria-label="Información legal"><a href="/privacidad/">Privacidad</a><a href="/terminos/">Términos y condiciones</a></nav></div>
+  </div></footer>`;
+}
+
+function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
+  const metaIndexacion = (borrador || !origen) ? '<meta name="robots" content="noindex">' : '';
+  const canonical = (origen && !borrador) ? `<link rel="canonical" href="${esc(origen + ruta)}">` : '';
+  return `<!doctype html>
+<html lang="es-PY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titulo)} | Lapso</title><meta name="description" content="${esc(descripcion)}">
+${metaIndexacion}${canonical}<meta property="og:locale" content="es_PY"><meta property="og:title" content="${esc(titulo)} | Lapso">
+<link rel="icon" type="image/jpeg" href="/img/simbolo-violeta.jpg"><link rel="stylesheet" href="/estilos.css">
+<script type="module" src="/interacciones.js"></script></head><body>
+${encabezado(ruta)}<main id="contenido">${contenido}</main>${pie()}
+</body></html>`;
+}
+
+function foto(archivo, alt, opciones = '') {
+  return `<img src="/img/${archivo}" alt="${esc(alt)}" ${opciones}>`;
+}
+
+function cabecera({ etiqueta = '', titulo, acento = '', texto, acciones = '', visual = '' }) {
+  return `<section class="${visual ? 'hero' : 'cabecera'}"><div class="contenedor${visual ? ' hero__rejilla' : ''}">
+    <div class="hero__texto">${etiqueta ? `<p class="etiqueta">${etiqueta}</p>` : ''}
+      <h1>${titulo}${acento ? `<br> <span>${acento}</span>` : ''}</h1><p class="bajada">${texto}</p>${acciones ? `<div class="acciones">${acciones}</div>` : ''}</div>
+    ${visual ? `<div class="hero__visual">${visual}</div>` : ''}
+  </div></section>`;
+}
+
+function cierre(texto, etiqueta = 'Hablemos por WhatsApp', tema = 'general') {
+  const nombreBoton = !whatsapp && etiqueta === 'Hablemos por WhatsApp' ? 'Escribinos' : etiqueta;
+  return `<section class="cierre"><div class="contenedor cierre__interior"><h2>${texto}</h2>${boton(nombreBoton, contacto(tema), 'blanco')}</div></section>`;
+}
+
+function filas(elementos) {
+  return `<div class="filas">${elementos.map(([titulo, texto, url]) => {
+    const interior = `<strong>${esc(titulo)}</strong><span>${esc(texto)}</span>`;
+    return url ? `<a class="fila" href="${url}">${interior}</a>` : `<div class="fila">${interior}</div>`;
+  }).join('')}</div>`;
+}
+
+function pasos(elementos) {
+  return `<ol class="pasos">${elementos.map(([titulo, texto]) => `<li><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></li>`).join('')}</ol>`;
+}
+
+function muestras(elementos) {
+  return `<div class="muestras">${elementos.map((item) => {
+    const archivo = item.imagen ?? `demo-${item.id}.webp`;
+    const visual = existsSync(join(publicos, 'img', archivo))
+      ? foto(archivo, `Vista de la web de ${item.titulo.toLowerCase()}`, 'width="600" height="340" loading="lazy"')
+      : `<div class="muestra__referencia muestra__referencia--${esc(item.id ?? 'cafe')}"><small>${esc(item.marca ?? item.titulo)}</small><p>${esc(item.destacado ?? item.resumen)}</p></div>`;
+    return `<article class="muestra"><a class="muestra__visual" href="${esc(item.url)}" aria-label="Abrir la web de ${esc(item.titulo.toLowerCase())}">${visual}</a>
+      <h3>${esc(item.titulo)}</h3><p>${esc(item.resumen)}</p><a class="enlace" href="${esc(item.url)}" aria-label="Ver ${item.id ? 'demo' : 'trabajo'} de ${esc(item.titulo.toLowerCase())}">${item.id ? 'Ver demo' : 'Ver trabajo'}</a></article>`;
+  }).join('')}</div>`;
+}
+
+function panelEscritorio(cargando = 'lazy') {
+  return `<figure class="panel">${foto('as-admin-escritorio.jpg', 'Vista Hoy de AS ADMIN. A la izquierda están los módulos y al centro, el resumen y la agenda.', `width="1874" height="895" loading="${cargando}"`)}
+    <figcaption>Vista de escritorio · Datos de ejemplo</figcaption><a class="enlace panel__ampliar" href="/img/as-admin-escritorio.jpg">Abrir captura completa</a></figure>`;
+}
+
+const home = cabecera({
+  titulo: 'Que te encuentren.<br> Que te escriban.', acento: 'Que puedas atender.',
+  texto: 'Webs, SEO local y automatización de WhatsApp para negocios de Paraguay.',
+  acciones: boton('Explorá los servicios', '#servicios') + boton('Conocé AS ADMIN', '/as-admin/', 'borde'),
+  visual: `${foto('cafe.jpg', 'Una cafetería con una carta digital abierta en el celular y un cartel QR sobre la mesa.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">Ejemplo de carta digital</span>`,
+}) + `<section class="seccion seccion--linea" id="servicios"><div class="contenedor"><h2>Servicios para tu negocio</h2>
+  ${filas(servicios.map(({ titulo, resumen, url }) => [titulo, resumen, url]))}</div></section>
+  <section class="seccion"><div class="contenedor"><h2>Así se conectan en tu negocio</h2><p class="bajada">Un ejemplo para un salón de belleza.</p>
+  ${pasos([['Te encuentran', 'Ven tu salón en Google.'], ['Te escriben', 'Consultan por WhatsApp.'], ['Agendás el turno', 'Lo gestionás desde AS ADMIN.']])}</div></section>
+  <section class="seccion seccion--lila"><div class="contenedor"><p class="etiqueta">AS ADMIN</p><div class="seccion__titulo"><div><h2>Gestioná tu negocio<br>desde un solo lugar.</h2><p class="bajada">Turnos, clientes, pedidos, stock, caja y gastos.</p></div>${boton('Conocé AS ADMIN', '/as-admin/')}</div>
+  ${panelEscritorio()}</div></section>
+  <section class="seccion"><div class="contenedor"><div class="seccion__titulo"><h2>Webs que podés explorar</h2><a class="enlace" href="/portafolio/">Ver todo el portafolio</a></div>
+  ${muestras(demos.slice(0, 3))}</div></section>` + cierre('Contanos qué querés mejorar en tu negocio.');
+
+const producto = `<section class="seccion seccion--lila producto"><div class="contenedor"><p class="etiqueta">AS ADMIN</p>
+  <h1>Turnos, ventas y stock<br> <span>en un solo lugar.</span></h1>
+  <p class="bajada">Software de gestión para pequeños negocios y emprendedores.<br>Activá los módulos que necesitás y adaptalos a tu negocio.</p>
+  <div class="acciones">${boton('Consultá por la beta', contacto('beta'))}${boton('Conocé los módulos', '#modulos', 'borde')}</div>
+  ${panelEscritorio('eager')}</div></section>
+  <section class="seccion" id="modulos"><div class="contenedor"><h2>Adaptalo a tu forma de trabajar</h2>
+  ${pasos([['Atendé a tus clientes', 'Turnos, clientes y conversaciones.'], ['Organizá tus ventas', 'Pedidos, productos e inventario.'], ['Controlá tus números', 'Caja, ingresos y gastos.']])}</div></section>
+  <section class="seccion seccion--lila"><div class="contenedor vista-movil"><div><h2>Tu negocio también<br><span>desde el celular.</span></h2>
+    <p class="bajada">Consultá tus turnos, revisá tus ventas y accedé a tus clientes estés donde estés.</p>
+    ${filas([['Revisá los próximos turnos', 'Consultá el estado de cada cita.'], ['Marcá un turno como atendido', 'Actualizá la agenda desde donde estés.']])}</div>
+    <figure class="telefono"><div class="telefono__pantalla">${foto('as-admin-celular.jpg', 'AS ADMIN en el celular, con turnos próximos y acciones para cada cita.', 'width="720" height="1600" loading="lazy"')}</div><figcaption>Vista móvil · Datos de ejemplo</figcaption></figure>
+  </div></section>
+  <section class="seccion"><div class="contenedor">${filas([
+    ['Configurá tu espacio de trabajo', 'Elegí los módulos que usás y sumá a tu equipo con sus propias cuentas y permisos.'],
+    ['Conectá tu web y WhatsApp', 'Recibí consultas desde tu web. Un agente puede responder y ayudar a gestionar turnos.'],
+  ])}</div></section>` + cierre('¿Querés probar AS ADMIN?', 'Consultá por la beta', 'beta');
+
+const rubros = [
+  ['Salones', 'Turnos y disponibilidad', 'Hola, soy Martina. ¿Tenés lugar para un lavado hoy?', 'Sí, a las 17:30. ¿Te sirve?'],
+  ['Tiendas', 'Consultas de productos y talles', '¿Tenés esta camisa en talle M?', 'Sí, hay en talle M. ¿Querés que te pase el catálogo?'],
+  ['Gastronomía', 'Carta y horarios', '¿Me pasás la carta de hoy?', 'Claro. Te paso el enlace para que veas la carta y los precios.'],
+];
+
+const automatizacion = cabecera({
+  etiqueta: 'Automatización de WhatsApp', titulo: 'Respondé por WhatsApp', acento: 'mientras atendés.',
+  texto: 'Un agente responde consultas y agenda turnos con la información de tu negocio.',
+  acciones: boton('Quiero automatizar mi WhatsApp', contacto('automatizacion')),
+  visual: `${foto('salon.jpg', 'Ejemplo de una conversación en la que Martina consulta por un turno en un salón.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">Conversación de ejemplo</span>`,
+}) + `<section class="seccion seccion--linea"><div class="contenedor"><h2>Qué podés automatizar</h2>${filas([
+  ['Consultas frecuentes', 'Respondé sobre horarios, precios y servicios.'], ['Turnos y recordatorios', 'Agendá y enviá avisos antes de cada cita.'],
+  ['Consultas desde tu web', 'Llevá a WhatsApp a quien visita tu página.'], ['Derivación al equipo', 'Pasá la conversación a una persona cuando haga falta.'],
+])}</div></section>
+<section class="seccion seccion--lila"><div class="contenedor"><h2>Adaptá el agente a tu negocio</h2><p class="bajada">Elegí qué consultas responde y cuándo pasa el chat a tu equipo.</p>
+  <div class="selector" data-selector><div class="selector__opciones">${rubros.map(([rubro], i) => `<a href="#rubro-${i}" data-opcion>${rubro}</a>`).join('')}</div>
+  ${rubros.map(([, titulo, cliente, respuesta], i) => `<article class="chat selector__panel" id="rubro-${i}" data-panel><h3>${titulo}</h3><p class="burbuja">${esc(cliente)}</p><p class="burbuja burbuja--respuesta">${esc(respuesta)}</p><small>Conversación de ejemplo</small></article>`).join('')}</div>
+  <p class="nota">La respuesta por voz depende de la integración del negocio.</p></div></section>
+<section class="seccion"><div class="contenedor"><h2>Cómo lo ponemos en marcha</h2>${pasos([
+  ['Definimos las consultas', 'Revisamos qué te preguntan y qué necesita tu equipo.'], ['Conectamos tus canales', 'Vinculamos WhatsApp con tu web o agenda, según el caso.'], ['Probamos las respuestas', 'Validamos los mensajes y cuándo derivar cada consulta.'],
+])}</div></section>` + cierre('¿Qué te preguntan todos los días?', undefined, 'automatizacion');
+
+const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá las webs que creamos para distintos rubros.' }) +
+  `<section class="seccion"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
+  (trabajos.length ? `<section class="seccion seccion--lila"><div class="contenedor"><h2>Trabajos reales</h2>${muestras(trabajos)}</div></section>` : '') +
+  cierre('¿Te imaginás una web así para tu negocio?', undefined, 'web');
+
+function mostrarCarta() {
+  return `<div class="selector" data-selector><div class="selector__opciones">${carta.map(({ titulo, id }) => `<a href="#${id}" data-opcion>${titulo}</a>`).join('')}</div>
+    ${carta.map(({ productos, id }) => `<section id="${id}" class="selector__panel carta" data-panel aria-label="${id}">${productos.map(([nombre, detalle, precio], i) => {
+      const archivo = `carta-${id}-${i}.jpg`;
+      const imagen = existsSync(join(publicos, 'img', archivo)) ? foto(archivo, nombre, 'width="640" height="427" loading="lazy"') : '';
+      return `<article class="carta__item">${imagen}<div><h3>${nombre}</h3><p>${detalle}</p><strong>Gs. ${precio}</strong></div></article>`;
+    }).join('')}</section>`).join('')}</div>`;
+}
+
+const menuDigital = cabecera({
+  etiqueta: 'Menú digital con QR', titulo: 'Tu carta, lista', acento: 'para escanear.',
+  texto: 'Mostrá tus productos, fotos y precios. Actualizá tu carta sin volver a imprimir.',
+  acciones: boton('Ver carta de ejemplo', '#carta-de-ejemplo'),
+  visual: `${foto('cafe.jpg', 'Carta digital de una cafetería en pantalla y cartel con QR ilustrativo.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">QR ilustrativo</span>`,
+}) + `<section class="seccion seccion--linea" id="carta-de-ejemplo"><div class="contenedor"><h2>Explorá una carta de ejemplo</h2><p class="bajada">Café San Lorenzo · Productos y precios ilustrativos.</p>${mostrarCarta()}</div></section>
+  <section class="seccion seccion--lila"><div class="contenedor"><h2>Qué incluye tu carta</h2>${pasos([
+    ['Carta para celular', 'Organizá tus productos por categoría y actualizá los precios.'], ['QR para tu local', 'Compartí el enlace desde la mesa, el mostrador o tu vitrina.'], ['Integración con tu web', 'Mostrá la misma carta dentro de tu sitio o compartila por WhatsApp.'],
+  ])}</div></section>` + cierre('¿Querés una carta digital para tu local?', undefined, 'menu');
+
+function servicio({ etiqueta, titulo, acento, texto, botonTexto, tema, puntos, enlace, cierreTexto }) {
+  return cabecera({ etiqueta, titulo, acento, texto, acciones: boton(botonTexto, contacto(tema)) }) +
+    `<section class="seccion"><div class="contenedor"><h2>Qué podés incluir</h2>${filas(puntos)}${enlace ? `<div class="acciones">${boton(enlace[0], enlace[1], 'borde')}</div>` : ''}</div></section>` +
+    cierre(cierreTexto, undefined, tema);
+}
+
+const web = servicio({ etiqueta: 'Diseño web', titulo: 'Una web que le hace fácil', acento: 'el siguiente paso a tu cliente.',
+  texto: 'Mostrá lo que hacés y ayudá a las personas a consultar, reservar o pedir desde el celular.', botonTexto: 'Quiero una web para mi negocio', tema: 'web',
+  puntos: [['Páginas de servicios', 'Mostrá qué hacés, tus horarios, ubicación y cómo sacar un turno.'], ['Landings para campañas', 'Dale un lugar claro a cada promoción o servicio que querés dar a conocer.'], ['Catálogos con pedidos por WhatsApp', 'Mostrá fotos, precios, talles y formas de entrega.'], ['Diseño adaptable', 'Presentá tu negocio con claridad desde el celular o la computadora.']],
+  enlace: ['Ver demos del portafolio', '/portafolio/'], cierreTexto: 'Contanos qué querés que haga tu nueva web.',
+});
+
+const seo = servicio({ etiqueta: 'SEO local', titulo: 'Que te encuentren', acento: 'cuando buscan cerca.',
+  texto: 'Ayudamos a que quienes buscan tu servicio en Google encuentren la información que necesitan para elegirte.', botonTexto: 'Consultá por SEO local', tema: 'seo',
+  puntos: [['Tu ficha en Google', 'Revisamos servicios, horarios, ubicación, fotos y formas de contacto.'], ['Tu web conectada a la búsqueda', 'Ordenamos la información por servicio y hacemos visible cómo pedir un turno.'], ['Reseñas accesibles', 'Facilitá el enlace a tu ficha después de una atención.'], ['Seguimiento', 'Revisá qué consultas llevan a tu web y qué información podés mejorar.']],
+  enlace: ['Conocé los QR para reseñas', '/qr-resenas/'], cierreTexto: '¿Cómo encuentran hoy a tu negocio?',
+});
+
+const qr = servicio({ etiqueta: 'QR para reseñas y redes', titulo: 'De tu mostrador', acento: 'a tus reseñas o redes.',
+  texto: 'En un escaneo, tus clientes pueden abrir el enlace para dejar una reseña o encontrar las redes de tu negocio.', botonTexto: 'Quiero un QR para mi negocio', tema: 'qr',
+  puntos: [['QR de reseñas', 'Llevá a quien te visita directamente al enlace de reseñas de tu negocio.'], ['QR para redes', 'Compartí el perfil o la página que querés que conozcan.'], ['Diseño listo para imprimir', 'Prepará carteles, stickers o tarjetas para la mesa, caja o mostrador.'], ['Enlace para WhatsApp', 'Compartí el mismo destino después de atender.']],
+  enlace: ['Ver menús digitales con QR', '/menu-digital-qr/'], cierreTexto: '¿Qué querés compartir con tu QR?',
+});
+
+const integraciones = servicio({ etiqueta: 'Integraciones a medida', titulo: 'Conectá las herramientas', acento: 'que ya usás.',
+  texto: 'Definimos qué información necesita pasar de un lugar a otro y armamos un flujo para tu negocio.', botonTexto: 'Contanos qué querés conectar', tema: 'integraciones',
+  puntos: [['De la web a WhatsApp', 'Llevá la consulta del cliente al canal en el que atiende tu equipo.'], ['Agenda y atención', 'Conectá las consultas con tus horarios o tu sistema de turnos.'], ['Planillas y notificaciones', 'Transferí información entre herramientas y avisá al equipo cuando necesita intervenir.']],
+  enlace: ['Ver automatizaciones de WhatsApp', '/automatizacion-whatsapp/'], cierreTexto: 'Contanos cómo trabaja tu equipo hoy.',
+});
+
+const contactoPagina = cabecera({ titulo: 'Hablemos de tu negocio', texto: 'Contanos qué querés mejorar. Podés encontrarnos en nuestras redes.' }) +
+  `<section class="seccion"><div class="contenedor"><h2>Contacto de Lapso</h2><p class="bajada">San Lorenzo, Paraguay.</p>
+  ${filas(Object.entries(redes).map(([nombre, url]) => [nombre, 'Abrí el perfil oficial de Lapso.', url]))}</div></section>`;
+
+const legal = (titulo) => cabecera({ titulo, texto: 'La información de esta página está en preparación.' });
+
+const paginas = [
+  ['/', 'Web, SEO local y automatización', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
+  ['/as-admin/', 'AS ADMIN', 'Software de gestión de turnos, ventas, stock y gastos para pequeños negocios y emprendedores.', producto],
+  ['/automatizacion-whatsapp/', 'Automatización de WhatsApp', 'Respondé consultas, agendá turnos y conectá tu web con WhatsApp.', automatizacion],
+  ['/portafolio/', 'Portafolio de diseño web', 'Explorá las seis demos propias de Lapso para cafeterías, salones, clínicas, alojamientos y panaderías.', portfolio],
+  ['/menu-digital-qr/', 'Menú digital con QR', 'Creá una carta digital para tu cafetería o restaurante y compartila por QR.', menuDigital],
+  ['/diseno-web/', 'Diseño web', 'Páginas de servicios, landings y catálogos para negocios de Paraguay.', web],
+  ['/seo-local/', 'SEO local', 'Presencia en Google y en tu web para negocios de Paraguay.', seo],
+  ['/qr-resenas/', 'QR para reseñas y redes', 'QR con el enlace de reseñas de Google o redes de tu local.', qr],
+  ['/integraciones/', 'Integraciones a medida', 'Conectá las herramientas que usa tu negocio con flujos diseñados para tu equipo.', integraciones],
+  ['/contacto/', 'Contacto', 'Escribinos para contarnos qué querés mejorar en tu negocio.', contactoPagina],
+  ['/privacidad/', 'Privacidad', 'Información de privacidad de Lapso.', legal('Privacidad'), true],
+  ['/terminos/', 'Términos y condiciones', 'Términos y condiciones de Lapso.', legal('Términos y condiciones'), true],
+];
+
+await mkdir(salida, { recursive: true });
+await cp(publicos, salida, { recursive: true });
+for (const [ruta, titulo, descripcion, contenido, borrador] of paginas) {
+  const carpeta = join(salida, ruta.slice(1));
+  await mkdir(carpeta, { recursive: true });
+  await writeFile(join(carpeta, 'index.html'), pagina(ruta, titulo, descripcion, contenido, borrador));
+}
+
+if (origen) {
+  const urls = paginas.filter((p) => !p[4]).map(([ruta]) => `<url><loc>${esc(origen + ruta)}</loc></url>`).join('');
+  await writeFile(join(salida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+} else {
+  await rm(join(salida, 'sitemap.xml'), { force: true });
+}
+await writeFile(join(salida, 'robots.txt'), origen ? `User-agent: *\nAllow: /\nSitemap: ${origen}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
+console.log(`Web de Lapso generada: ${paginas.length} páginas en dist/`);
