@@ -8,8 +8,11 @@ const proyecto = fileURLToPath(new URL('.', import.meta.url));
 const publicos = join(proyecto, 'public');
 const githubPages = process.argv.includes('--github-pages');
 const salida = githubPages ? proyecto : join(proyecto, 'dist');
-const origen = dominio ? new URL(dominio).origin : '';
-const rutaBase = githubPages && !origen ? '/Lapso_web' : '';
+const direccion = dominio || (githubPages ? 'https://asbitpy.github.io/Lapso_web/' : '');
+const sitio = direccion ? new URL(direccion) : null;
+const rutaBase = sitio?.pathname.replace(/\/+$/, '') ?? '';
+const urlPublica = sitio ? sitio.origin + rutaBase : '';
+const rutaImagenes = githubPages ? '/public/img/' : '/img/';
 
 function htmlParaPages(html) {
   // Pages sirve el HTML de la raíz y los recursos desde la carpeta public/.
@@ -110,13 +113,42 @@ function pie() {
   </div></footer>`;
 }
 
+const imagenesParaCompartir = {
+  '/': 'cafe.jpg',
+  '/as-admin/': 'as-admin-escritorio.jpg',
+  '/automatizacion-whatsapp/': 'salon.jpg',
+  '/menu-digital-qr/': 'cafe.jpg',
+};
+
+function datosDeLapso() {
+  const organizacion = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Lapso',
+    alternateName: 'AS BIT',
+    url: `${urlPublica}/`,
+    logo: `${urlPublica}${rutaImagenes}simbolo-violeta.jpg`,
+    areaServed: { '@type': 'Country', name: 'Paraguay' },
+    sameAs: Object.values(redes),
+  };
+  if (whatsappActivo) organizacion.telephone = `+${whatsapp}`;
+  return `<script type="application/ld+json">${JSON.stringify(organizacion).replace(/</g, '\\u003c')}</script>`;
+}
+
 function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
-  const metaIndexacion = (borrador || !origen) ? '<meta name="robots" content="noindex">' : '';
-  const canonical = (origen && !borrador) ? `<link rel="canonical" href="${esc(origen + rutaBase + ruta)}">` : '';
+  const indexable = Boolean(urlPublica) && !borrador;
+  const imagen = imagenesParaCompartir[ruta];
+  const urlPagina = esc(urlPublica + ruta);
+  const metaPagina = indexable ? `<link rel="canonical" href="${urlPagina}">
+<meta property="og:url" content="${urlPagina}">
+<meta property="og:image" content="${esc(urlPublica + rutaImagenes + (imagen ?? 'simbolo-violeta.jpg'))}">
+<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">` : '<meta name="robots" content="noindex">';
   return `<!doctype html>
 <html lang="es-PY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)} | Lapso</title><meta name="description" content="${esc(descripcion)}">
-${metaIndexacion}${canonical}<meta property="og:locale" content="es_PY"><meta property="og:title" content="${esc(titulo)} | Lapso">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lapso"><meta property="og:locale" content="es_PY">
+<meta property="og:title" content="${esc(titulo)} | Lapso"><meta property="og:description" content="${esc(descripcion)}">
+${metaPagina}${indexable && ruta === '/' ? `\n${datosDeLapso()}` : ''}
 <link rel="icon" type="image/jpeg" href="/img/simbolo-violeta.jpg"><link rel="stylesheet" href="/estilos.css">
 <script type="module" src="/interacciones.js"></script></head><body>
 ${encabezado(ruta)}${whatsappFlotante(temasPorPagina[ruta])}<main id="contenido">${contenido}</main>${pie()}
@@ -176,12 +208,12 @@ const home = cabecera({
   ${filas(servicios.map(({ titulo, resumen, url }) => [titulo, resumen, url]))}</div></section>
   <section class="seccion"><div class="contenedor"><h2>Así se conectan en tu negocio</h2><p class="bajada">Un ejemplo para un salón de belleza.</p>
   ${pasos([['Te encuentran', 'Ven tu salón en Google.'], ['Te escriben', 'Consultan por WhatsApp.'], ['Agendás el turno', 'Lo gestionás desde AS ADMIN.']])}</div></section>
-  <section class="seccion seccion--lila"><div class="contenedor"><p class="etiqueta">AS ADMIN</p><div class="seccion__titulo"><div><h2>Gestioná tu negocio<br>desde un solo lugar.</h2><p class="bajada">Turnos, clientes, pedidos, stock, caja y gastos.</p></div>${boton('Conocé AS ADMIN', '/as-admin/')}</div>
+  <section class="seccion seccion--tinta"><div class="contenedor"><p class="etiqueta">AS ADMIN</p><div class="seccion__titulo"><div><h2>Gestioná tu negocio<br>desde un solo lugar.</h2><p class="bajada">Turnos, clientes, pedidos, stock, caja y gastos.</p></div>${boton('Conocé AS ADMIN', '/as-admin/')}</div>
   ${panelEscritorio()}</div></section>
   <section class="seccion"><div class="contenedor"><div class="seccion__titulo"><h2>Webs que podés explorar</h2><a class="enlace" href="/portafolio/">Ver todo el portafolio</a></div>
   ${muestras(demos.slice(0, 3))}</div></section>` + cierre('Contanos qué querés mejorar en tu negocio.');
 
-const producto = `<section class="seccion seccion--lila producto"><div class="contenedor"><p class="etiqueta">AS ADMIN</p>
+const producto = `<section class="seccion seccion--tinta producto"><div class="contenedor"><p class="etiqueta">AS ADMIN</p>
   <h1>Turnos, ventas y stock<br> <span>en un solo lugar.</span></h1>
   <p class="bajada">Software de gestión para pequeños negocios y emprendedores.<br>Activá los módulos que necesitás y adaptalos a tu negocio.</p>
   <div class="acciones">${boton('Consultá por la beta', contacto('beta'))}${boton('Conocé los módulos', '#modulos', 'borde')}</div>
@@ -282,7 +314,7 @@ const contactoPagina = cabecera({ titulo: 'Hablemos de tu negocio', texto: 'Cont
 const legal = (titulo) => cabecera({ titulo, texto: 'La información de esta página está en preparación.' });
 
 const paginas = [
-  ['/', 'Web, SEO local y automatización', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
+  ['/', 'Diseño web, SEO local y automatización en Paraguay', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
   ['/as-admin/', 'AS ADMIN', 'Software de gestión de turnos, ventas, stock y gastos para pequeños negocios y emprendedores.', producto],
   ['/automatizacion-whatsapp/', 'Automatización de WhatsApp', 'Respondé consultas, agendá turnos y conectá tu web con WhatsApp.', automatizacion],
   ['/portafolio/', 'Portafolio de diseño web', 'Explorá las seis demos propias de Lapso para cafeterías, salones, clínicas, alojamientos y panaderías.', portfolio],
@@ -305,11 +337,11 @@ for (const [ruta, titulo, descripcion, contenido, borrador] of paginas) {
   await writeFile(join(carpeta, 'index.html'), githubPages ? htmlParaPages(html) : html);
 }
 
-if (origen) {
-  const urls = paginas.filter((p) => !p[4]).map(([ruta]) => `<url><loc>${esc(origen + rutaBase + ruta)}</loc></url>`).join('');
-  await writeFile(join(salida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+if (urlPublica) {
+  const urls = paginas.filter((p) => !p[4]).map(([ruta]) => `  <url><loc>${esc(urlPublica + ruta)}</loc></url>`).join('\n');
+  await writeFile(join(salida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 } else {
   await rm(join(salida, 'sitemap.xml'), { force: true });
 }
-await writeFile(join(salida, 'robots.txt'), origen ? `User-agent: *\nAllow: /\nSitemap: ${origen}${rutaBase}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
+await writeFile(join(salida, 'robots.txt'), urlPublica ? `User-agent: *\nAllow: /\nSitemap: ${urlPublica}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
 console.log(`Web de Lapso generada: ${paginas.length} páginas en ${githubPages ? 'la raíz para GitHub Pages' : 'dist/'}`);
