@@ -6,8 +6,18 @@ import { carta, demos, dominio, redes, servicios, trabajos, whatsapp } from './c
 
 const proyecto = fileURLToPath(new URL('.', import.meta.url));
 const publicos = join(proyecto, 'public');
-const salida = join(proyecto, 'dist');
+const githubPages = process.argv.includes('--github-pages');
+const salida = githubPages ? proyecto : join(proyecto, 'dist');
 const origen = dominio ? new URL(dominio).origin : '';
+const rutaBase = githubPages && !origen ? '/Lapso_web' : '';
+
+function htmlParaPages(html) {
+  // Pages sirve el HTML de la raíz y los recursos desde la carpeta public/.
+  return html.replace(/(\s(?:href|src)=")(\/(?!\/)[^"]*)/g, (_, atributo, ruta) => {
+    const recurso = ruta.startsWith('/img/') || ruta === '/estilos.css' || ruta === '/interacciones.js';
+    return atributo + rutaBase + (recurso ? '/public' : '') + ruta;
+  });
+}
 
 function esc(texto) {
   return String(texto).replace(/[&<>"']/g, (caracter) => ({
@@ -75,7 +85,7 @@ function pie() {
 
 function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
   const metaIndexacion = (borrador || !origen) ? '<meta name="robots" content="noindex">' : '';
-  const canonical = (origen && !borrador) ? `<link rel="canonical" href="${esc(origen + ruta)}">` : '';
+  const canonical = (origen && !borrador) ? `<link rel="canonical" href="${esc(origen + rutaBase + ruta)}">` : '';
   return `<!doctype html>
 <html lang="es-PY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)} | Lapso</title><meta name="description" content="${esc(descripcion)}">
@@ -93,8 +103,8 @@ function foto(archivo, alt, opciones = '') {
 function cabecera({ etiqueta = '', titulo, acento = '', texto, acciones = '', visual = '' }) {
   return `<section class="${visual ? 'hero' : 'cabecera'}"><div class="contenedor${visual ? ' hero__rejilla' : ''}">
     <div class="hero__texto">${etiqueta ? `<p class="etiqueta">${etiqueta}</p>` : ''}
-      <h1>${titulo}${acento ? `<br> <span>${acento}</span>` : ''}</h1><p class="bajada">${texto}</p>${acciones ? `<div class="acciones">${acciones}</div>` : ''}</div>
-    ${visual ? `<div class="hero__visual">${visual}</div>` : ''}
+      <h1>${titulo}${acento ? `<br> <span>${acento}</span>` : ''}</h1><p class="bajada">${texto}</p>${acciones ? `<div class="acciones">${acciones}</div>` : ''}</div>${visual ? `
+    <div class="hero__visual">${visual}</div>` : ''}
   </div></section>`;
 }
 
@@ -260,18 +270,19 @@ const paginas = [
 ];
 
 await mkdir(salida, { recursive: true });
-await cp(publicos, salida, { recursive: true });
+if (!githubPages) await cp(publicos, salida, { recursive: true });
 for (const [ruta, titulo, descripcion, contenido, borrador] of paginas) {
   const carpeta = join(salida, ruta.slice(1));
   await mkdir(carpeta, { recursive: true });
-  await writeFile(join(carpeta, 'index.html'), pagina(ruta, titulo, descripcion, contenido, borrador));
+  const html = pagina(ruta, titulo, descripcion, contenido, borrador);
+  await writeFile(join(carpeta, 'index.html'), githubPages ? htmlParaPages(html) : html);
 }
 
 if (origen) {
-  const urls = paginas.filter((p) => !p[4]).map(([ruta]) => `<url><loc>${esc(origen + ruta)}</loc></url>`).join('');
+  const urls = paginas.filter((p) => !p[4]).map(([ruta]) => `<url><loc>${esc(origen + rutaBase + ruta)}</loc></url>`).join('');
   await writeFile(join(salida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
 } else {
   await rm(join(salida, 'sitemap.xml'), { force: true });
 }
-await writeFile(join(salida, 'robots.txt'), origen ? `User-agent: *\nAllow: /\nSitemap: ${origen}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
-console.log(`Web de Lapso generada: ${paginas.length} páginas en dist/`);
+await writeFile(join(salida, 'robots.txt'), origen ? `User-agent: *\nAllow: /\nSitemap: ${origen}${rutaBase}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
+console.log(`Web de Lapso generada: ${paginas.length} páginas en ${githubPages ? 'la raíz para GitHub Pages' : 'dist/'}`);
