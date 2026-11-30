@@ -14,7 +14,7 @@ La [vista pública de prueba](https://asbitpy.github.io/Lapso_web/) se sirve des
 
 - `contenido.mjs` contiene las redes, los servicios, las demos y los productos de la carta de ejemplo.
 - Las seis demos se publicaron cuando Lapso todavía se llamaba AS BIT. En `trabajos` se pueden sumar los casos reales del estudio jurídico y Tesle con `titulo`, `resumen`, `url` e `imagen`. Las imágenes se guardan en `public/img/`.
-- `LAPSO_WHATSAPP` activa los enlaces con mensajes por servicio. Usá el número oficial en formato internacional, sin el signo `+`. La vista actual ofrece los perfiles oficiales en la página de contacto.
+- El botón flotante y los enlaces de contacto abren el WhatsApp oficial con un mensaje según la página o el servicio. `LAPSO_WHATSAPP` permite reemplazar el número en formato internacional, sin el signo `+`.
 - `LAPSO_DOMINIO` recibe el origen público con `https://` y habilita el mapa del sitio y las URLs canónicas.
 
 Para el lanzamiento oficial quedan los textos aprobados de Privacidad y Términos, el acceso a la beta y el QR con el enlace definitivo de la carta.

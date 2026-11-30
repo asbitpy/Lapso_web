@@ -29,19 +29,45 @@ function boton(texto, url, tipo = 'primario') {
   return `<a class="boton boton--${tipo}" href="${esc(url)}">${esc(texto)}</a>`;
 }
 
-function contacto(tema = 'web') {
-  if (!/^\d{7,15}$/.test(whatsapp)) return `/contacto/?tema=${tema}`;
-  const mensajes = {
-    web: 'Hola, Lapso. Quiero consultar por una página web para mi negocio.',
-    beta: 'Hola, Lapso. Quiero consultar por la beta de AS ADMIN.',
-    automatizacion: 'Hola, Lapso. Quiero automatizar el WhatsApp de mi negocio.',
-    menu: 'Hola, Lapso. Quiero una carta digital con QR para mi local.',
-    seo: 'Hola, Lapso. Quiero consultar por SEO local para mi negocio.',
-    qr: 'Hola, Lapso. Quiero un QR para reseñas o redes de mi negocio.',
-    integraciones: 'Hola, Lapso. Quiero consultar por una integración a medida.',
-    general: 'Hola, Lapso. Quiero contarles qué necesito para mi negocio.',
-  };
-  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajes[tema])}`;
+const whatsappActivo = /^[1-9]\d{6,14}$/.test(whatsapp);
+const mensajesContacto = {
+  web: 'Hola, Lapso. Quiero consultar por una página web para mi negocio.',
+  beta: 'Hola, Lapso. Quiero consultar por la beta de AS ADMIN.',
+  automatizacion: 'Hola, Lapso. Quiero automatizar el WhatsApp de mi negocio.',
+  menu: 'Hola, Lapso. Quiero una carta digital con QR para mi local.',
+  seo: 'Hola, Lapso. Quiero consultar por SEO local para mi negocio.',
+  qr: 'Hola, Lapso. Quiero un QR para reseñas o redes de mi negocio.',
+  integraciones: 'Hola, Lapso. Quiero consultar por una integración a medida.',
+  portafolio: 'Hola, Lapso. Vi las demos de su portafolio y quiero consultar por una web para mi negocio.',
+  privacidad: 'Hola, Lapso. Tengo una consulta sobre la política de privacidad.',
+  terminos: 'Hola, Lapso. Tengo una consulta sobre los términos y condiciones.',
+  general: 'Hola, Lapso. Quiero contarles qué necesito para mi negocio.',
+};
+
+const temasPorPagina = {
+  '/diseno-web/': 'web',
+  '/as-admin/': 'beta',
+  '/automatizacion-whatsapp/': 'automatizacion',
+  '/menu-digital-qr/': 'menu',
+  '/seo-local/': 'seo',
+  '/qr-resenas/': 'qr',
+  '/integraciones/': 'integraciones',
+  '/portafolio/': 'portafolio',
+  '/privacidad/': 'privacidad',
+  '/terminos/': 'terminos',
+};
+
+function contacto(tema = 'general') {
+  if (!whatsappActivo) return `/contacto/?tema=${tema}`;
+  return `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajesContacto[tema])}`;
+}
+
+function whatsappFlotante(tema) {
+  if (!whatsappActivo) return '';
+  return `<a class="whatsapp-flotante" href="${esc(contacto(tema))}" aria-label="Escribinos por WhatsApp" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.165-.174.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.174.198-.298.297-.496.1-.198.05-.372-.024-.521-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.501-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.075-.792.372-.272.298-1.04 1.017-1.04 2.48 0 1.464 1.065 2.877 1.214 3.075.149.198 2.096 3.2 5.077 4.487.71.306 1.264.489 1.695.626.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.247-.694.247-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.377l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.248c.003-5.447 4.437-9.879 9.889-9.879 2.64.001 5.121 1.03 6.988 2.899a9.82 9.82 0 0 1 2.893 6.993c-.002 5.447-4.436 9.866-9.886 9.866m8.413-18.297A11.81 11.81 0 0 0 12.054 0C5.495 0 .156 5.337.153 11.896c0 2.095.547 4.14 1.588 5.942L.053 24l6.305-1.654a11.88 11.88 0 0 0 5.69 1.448h.005c6.557 0 11.896-5.337 11.899-11.896a11.82 11.82 0 0 0-3.487-8.41z"/></svg>
+    <span>WhatsApp</span>
+  </a>`;
 }
 
 function marca(oscura = false) {
@@ -54,12 +80,13 @@ function marca(oscura = false) {
 function encabezado(ruta) {
   const enlaces = [['/#servicios', 'Servicios'], ['/as-admin/', 'AS ADMIN'], ['/portafolio/', 'Portafolio']];
   const navegacion = enlaces.map(([url, texto]) => `<a href="${url}"${ruta === url ? ' aria-current="page"' : ''}>${texto}</a>`).join('');
+  const escribinos = boton('Escribinos', contacto(temasPorPagina[ruta]));
   return `<a class="salto" href="#contenido">Ir al contenido</a>
   <header class="encabezado"><div class="contenedor encabezado__interior">
     ${marca()}
-    <nav class="nav-escritorio" aria-label="Principal">${navegacion}${boton('Escribinos', contacto('general'))}</nav>
+    <nav class="nav-escritorio" aria-label="Principal">${navegacion}${escribinos}</nav>
     <details class="nav-movil"><summary>Menú</summary>
-      <nav aria-label="Principal">${navegacion}${boton('Escribinos', contacto('general'))}</nav>
+      <nav aria-label="Principal">${navegacion}${escribinos}</nav>
     </details>
   </div></header>`;
 }
@@ -75,7 +102,7 @@ function iconosRedes() {
 }
 
 function pie() {
-  return `<footer class="pie"><div class="contenedor">
+  return `<footer class="pie${whatsappActivo ? ' pie--whatsapp' : ''}"><div class="contenedor">
     <div class="pie__principal"><div>${marca(true)}<p>Web oficial de Lapso<br>Antes AS BIT</p></div>
       <div><p class="pie__redes">Redes sociales</p>${iconosRedes()}</div>
     </div>
@@ -92,7 +119,7 @@ function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
 ${metaIndexacion}${canonical}<meta property="og:locale" content="es_PY"><meta property="og:title" content="${esc(titulo)} | Lapso">
 <link rel="icon" type="image/jpeg" href="/img/simbolo-violeta.jpg"><link rel="stylesheet" href="/estilos.css">
 <script type="module" src="/interacciones.js"></script></head><body>
-${encabezado(ruta)}<main id="contenido">${contenido}</main>${pie()}
+${encabezado(ruta)}${whatsappFlotante(temasPorPagina[ruta])}<main id="contenido">${contenido}</main>${pie()}
 </body></html>`;
 }
 
@@ -109,7 +136,7 @@ function cabecera({ etiqueta = '', titulo, acento = '', texto, acciones = '', vi
 }
 
 function cierre(texto, etiqueta = 'Hablemos por WhatsApp', tema = 'general') {
-  const nombreBoton = !whatsapp && etiqueta === 'Hablemos por WhatsApp' ? 'Escribinos' : etiqueta;
+  const nombreBoton = !whatsappActivo && etiqueta === 'Hablemos por WhatsApp' ? 'Escribinos' : etiqueta;
   return `<section class="cierre"><div class="contenedor cierre__interior"><h2>${texto}</h2>${boton(nombreBoton, contacto(tema), 'blanco')}</div></section>`;
 }
 
@@ -197,7 +224,7 @@ const automatizacion = cabecera({
 const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá las webs que creamos para distintos rubros.' }) +
   `<section class="seccion"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
   (trabajos.length ? `<section class="seccion seccion--lila"><div class="contenedor"><h2>Trabajos reales</h2>${muestras(trabajos)}</div></section>` : '') +
-  cierre('¿Te imaginás una web así para tu negocio?', undefined, 'web');
+  cierre('¿Te imaginás una web así para tu negocio?', undefined, 'portafolio');
 
 function mostrarCarta() {
   return `<div class="selector" data-selector><div class="selector__opciones">${carta.map(({ titulo, id }) => `<a href="#${id}" data-opcion>${titulo}</a>`).join('')}</div>

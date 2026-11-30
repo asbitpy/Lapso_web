@@ -25,3 +25,17 @@ const menuMovil = document.querySelector('.nav-movil');
 for (const enlace of menuMovil.querySelectorAll('a')) {
   enlace.addEventListener('click', () => { menuMovil.open = false; });
 }
+
+if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const observador = new IntersectionObserver((entradas) => {
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue;
+      entrada.target.classList.add('titulo-visible');
+      observador.unobserve(entrada.target);
+    }
+  }, { rootMargin: '0px 0px -6% 0px', threshold: .2 });
+
+  for (const titulo of document.querySelectorAll('.seccion h2, .cierre h2')) {
+    observador.observe(titulo);
+  }
+}

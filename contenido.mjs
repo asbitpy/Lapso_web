@@ -4,8 +4,8 @@ export const redes = {
   TikTok: 'https://www.tiktok.com/@lapso___',
 };
 
-// Completar con el número oficial en formato internacional, sin el signo +.
-export const whatsapp = process.env.LAPSO_WHATSAPP ?? '';
+// Número público de Lapso en formato internacional, sin el signo +.
+export const whatsapp = process.env.LAPSO_WHATSAPP ?? '595991932406';
 export const dominio = process.env.LAPSO_DOMINIO ?? '';
 
 export const servicios = [
