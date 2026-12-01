@@ -306,6 +306,23 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 .carta-demo__pie .carta-demo__contenedor { padding-block: 1.2rem; }
 .carta-demo__pie p > a { font-weight: 700; }
 
+.enlaces-lapso {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 45% 0, #d8bef8, var(--papel) 65%);
+}
+.enlaces-lapso__panel {
+  display: grid;
+  justify-items: center;
+  width: min(calc(100% - 2rem), 29rem);
+  margin-inline: auto;
+  padding-block: clamp(2.4rem, 9vh, 5rem);
+  text-align: center;
+}
+.enlaces-lapso__panel .marca img { mix-blend-mode: multiply; }
+.enlaces-lapso__panel h1 { margin-top: 1rem; font-size: clamp(2rem, 7vw, 3.25rem); }
+.enlaces-lapso__destinos { display: grid; width: 100%; gap: .7rem; margin-block: 1.5rem; }
+.enlaces-lapso__destinos .boton { min-height: 3.25rem; gap: .65rem; }
+
 @media (min-width: 48rem) {
   .carta-demo__portada { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 2.3rem; padding-block: 3.1rem 2.2rem; }
   .carta-demo__portada img { aspect-ratio: 1.5; }

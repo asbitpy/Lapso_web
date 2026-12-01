@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { carta, demos, dominio, redes, servicios, trabajos, whatsapp } from './contenido.mjs';
+import { carta, demos, dominio, redes, resenasGoogle, servicios, trabajos, whatsapp } from './contenido.mjs';
 
 const proyecto = fileURLToPath(new URL('.', import.meta.url));
 const publicos = join(proyecto, 'public');
@@ -14,6 +14,7 @@ const rutaBase = sitio?.pathname.replace(/\/+$/, '') ?? '';
 const urlPublica = sitio ? sitio.origin + rutaBase : '';
 const rutaImagenes = githubPages ? '/public/img/' : '/img/';
 const rutaCartaDemo = '/carta-demo/';
+const rutaEnlaces = '/enlaces/';
 
 function htmlParaPages(html) {
   // Pages sirve el HTML de la raíz y los recursos desde la carpeta public/.
@@ -139,15 +140,17 @@ function datosDeLapso() {
 
 function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
   const esCarta = ruta === rutaCartaDemo;
+  const variante = esCarta ? 'carta-demo' : ruta === rutaEnlaces ? 'enlaces-lapso' : '';
   const indexable = Boolean(urlPublica) && !borrador;
   const imagen = imagenesParaCompartir[ruta];
   const urlPagina = esc(urlPublica + ruta);
   const robots = indexable ? `<link rel="canonical" href="${urlPagina}">` : '<meta name="robots" content="noindex">';
-  const metaCompartir = urlPublica && (indexable || esCarta) ? `\n<meta property="og:url" content="${urlPagina}">
+  const metaCompartir = urlPublica && (indexable || variante) ? `\n<meta property="og:url" content="${urlPagina}">
 <meta property="og:image" content="${esc(urlPublica + rutaImagenes + (imagen ?? 'simbolo-violeta.jpg'))}">
 <meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">` : '';
   const principal = `<main id="contenido">${contenido}</main>`;
-  const cuerpo = esCarta ? `<a class="salto" href="#lista-carta">Ir a la carta</a>${principal}` :
+  const salto = esCarta ? '<a class="salto" href="#lista-carta">Ir a la carta</a>' : '<a class="salto" href="#destinos">Ir a los enlaces</a>';
+  const cuerpo = variante ? `${salto}${principal}` :
     `${encabezado(ruta)}${whatsappFlotante(temasPorPagina[ruta])}${principal}${pie()}`;
   return `<!doctype html>
 <html lang="es-PY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -156,7 +159,7 @@ function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
 <meta property="og:title" content="${esc(titulo)} | Lapso"><meta property="og:description" content="${esc(descripcion)}">
 ${robots}${metaCompartir}${indexable && ruta === '/' ? `\n${datosDeLapso()}` : ''}
 <link rel="icon" type="image/jpeg" href="/img/simbolo-violeta.jpg"><link rel="stylesheet" href="/estilos.css">
-<script type="module" src="/interacciones.js"></script></head><body${esCarta ? ' class="carta-demo"' : ''}>
+<script type="module" src="/interacciones.js"></script></head><body${variante ? ` class="${variante}"` : ''}>
 ${cuerpo}
 </body></html>`;
 }
@@ -335,6 +338,18 @@ const contactoPagina = cabecera({ titulo: 'Hablemos de tu negocio', texto: 'Cont
 
 const legal = (titulo) => cabecera({ titulo, texto: 'La información de esta página está en preparación.' });
 
+const redesYResenas = `<section class="enlaces-lapso__panel">
+  ${marca()}
+  <h1>Reseñas y redes</h1>
+  <div class="enlaces-lapso__destinos" id="destinos">
+    <a class="boton boton--primario" href="${esc(resenasGoogle)}">Dejá tu reseña en Google Maps</a>
+    ${Object.entries(redes).map(([nombre, url]) => `<a class="boton boton--borde" href="${esc(url)}">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${simbolosRedes[nombre]}</svg><span>${esc(nombre)}</span>
+    </a>`).join('')}
+  </div>
+  <a class="enlace" href="/">Visitá la web de Lapso</a>
+</section>`;
+
 const paginas = [
   ['/', 'Diseño web, SEO local y automatización en Paraguay', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
   ['/as-admin/', 'AS ADMIN', 'Software de gestión de turnos, ventas, stock y gastos para pequeños negocios y emprendedores.', producto],
@@ -347,6 +362,7 @@ const paginas = [
   ['/qr-resenas/', 'QR para reseñas y redes', 'QR con el enlace de reseñas de Google o redes de tu local.', qr],
   ['/integraciones/', 'Integraciones a medida', 'Conectá las herramientas que usa tu negocio con flujos diseñados para tu equipo.', integraciones],
   ['/contacto/', 'Contacto', 'Escribinos para contarnos qué querés mejorar en tu negocio.', contactoPagina],
+  [rutaEnlaces, 'Reseñas y redes', 'Dejá tu reseña en Google Maps o encontrá las redes oficiales de Lapso.', redesYResenas, true],
   ['/privacidad/', 'Privacidad', 'Información de privacidad de Lapso.', legal('Privacidad'), true],
   ['/terminos/', 'Términos y condiciones', 'Términos y condiciones de Lapso.', legal('Términos y condiciones'), true],
 ];
