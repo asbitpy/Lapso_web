@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALMA Café · Carta digital de demostración | Lapso</title>
+<meta name="description" content="Explorá la carta digital de ALMA Café, una demo de Lapso con cafés, pastelería y brunch."/>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#1C0F07"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root{
+  --espresso:#1C0F07;
+  --dark:#2A1810;
+  --mocha:#4A2C1A;
+  --latte:#8C6040;
+  --caramel:#C4965A;
+  --caramel-light:#DEB07A;
+  --cream:#F5ECD7;
+  --milk:#FBF6EE;
+  --white:#FFFDF8;
+  --muted:#9A8070;
+  --border:rgba(196,150,90,.2);
+  --border-soft:rgba(196,150,90,.1);
+  --grad:linear-gradient(135deg,#C4965A,#DEB07A);
+  --shadow:0 8px 40px rgba(28,15,7,.12);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--milk);
+  color:var(--espresso);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:100px;
+}
+
+/* grain paper */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9000;opacity:.5;mix-blend-mode:multiply;
+}
+
+/* ═══════════════════════════════════════
+   HEADER
+═══════════════════════════════════════ */
+.header{
+  background:var(--espresso);
+  padding:36px 24px 28px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.header::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(196,150,90,.2) 0%,transparent 65%);
+  pointer-events:none;
+}
+.header-top{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;margin-bottom:16px;
+}
+.header-line{flex:1;height:1px;background:rgba(196,150,90,.25);max-width:60px;}
+.header-icon{font-size:1.4rem;}
+.logo-text{
+  font-family:'Playfair Display',serif;
+  font-size:2.4rem;font-weight:700;
+  color:var(--cream);letter-spacing:.06em;
+  margin-bottom:4px;
+  position:relative;z-index:1;
+}
+.logo-sub{
+  font-size:.62rem;font-weight:500;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--caramel);margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.header-pills{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  position:relative;z-index:1;
+  margin-bottom:20px;
+}
+.h-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(196,150,90,.12);
+  border:1px solid rgba(196,150,90,.25);
+  color:rgba(245,236,215,.7);
+  padding:6px 14px;border-radius:50px;font-size:.68rem;
+  font-weight:400;letter-spacing:.04em;
+}
+.h-pill-dot{width:4px;height:4px;border-radius:50%;background:var(--caramel);flex-shrink:0;}
+/* scroll hint */
+.scroll-hint{
+  font-size:.6rem;color:rgba(245,236,215,.3);
+  letter-spacing:.14em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;z-index:1;
+}
+.scroll-hint::before,.scroll-hint::after{content:'';width:20px;height:1px;background:rgba(245,236,215,.15);}
+
+/* ═══════════════════════════════════════
+   STICKY TAB NAV
+═══════════════════════════════════════ */
+.tab-nav{
+  position:sticky;top:0;z-index:800;
+  background:rgba(251,246,238,.97);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border-soft);
+  padding:0 12px;
+  overflow-x:auto;scrollbar-width:none;
+  display:flex;gap:4px;
+  -webkit-overflow-scrolling:touch;
+  box-shadow:0 2px 20px rgba(28,15,7,.06);
+}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:6px;
+  padding:14px 16px;
+  font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;
+  border:none;background:none;
+  border-bottom:2px solid transparent;
+  transition:all .25s;
+  white-space:nowrap;
+  font-family:'DM Sans',sans-serif;
+}
+.tab-btn.active{color:var(--caramel);border-bottom-color:var(--caramel);}
+.tab-btn:hover{color:var(--espresso);}
+.tab-emoji{font-size:.95rem;}
+
+/* ═══════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════ */
+.menu-section{
+  padding:32px 0 8px;
+  scroll-margin-top:50px;
+}
+.section-header{
+  display:flex;align-items:center;gap:14px;
+  padding:0 20px 20px;
+}
+.section-icon-wrap{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+  box-shadow:0 4px 20px rgba(196,150,90,.3);
+}
+.section-name{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:700;font-style:italic;
+  color:var(--espresso);
+}
+.section-desc{font-size:.75rem;color:var(--muted);margin-top:2px;}
+
+/* ═══════════════════════════════════════
+   ITEM CARDS
+═══════════════════════════════════════ */
+.items-list{
+  display:flex;flex-direction:column;
+  padding:0 16px;gap:10px;
+  margin-bottom:28px;
+}
+.item-card{
+  background:var(--white);
+  border:1px solid var(--border-soft);
+  border-radius:16px;
+  display:flex;align-items:center;
+  overflow:hidden;
+  transition:box-shadow .25s,border-color .25s,transform .2s;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.item-card:active{transform:scale(.98);}
+.item-card:hover{
+  box-shadow:var(--shadow);
+  border-color:var(--border);
+}
+.item-card.featured{
+  background:linear-gradient(135deg,#FBF0E2,var(--white));
+  border-color:rgba(196,150,90,.3);
+}
+.item-img{
+  width:86px;height:86px;flex-shrink:0;overflow:hidden;
+}
+.item-img img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .4s ease;
+}
+.item-card:hover .item-img img{transform:scale(1.08);}
+.item-body{
+  flex:1;padding:14px 14px 14px 16px;
+  min-width:0;
+}
+.item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.item-name{
+  font-family:'Playfair Display',serif;
+  font-size:1rem;font-weight:600;color:var(--espresso);
+  line-height:1.3;
+}
+.item-price{
+  font-family:'Playfair Display',serif;
+  font-size:.95rem;font-weight:700;
+  color:var(--caramel);white-space:nowrap;
+  flex-shrink:0;
+}
+.item-desc{font-size:.76rem;color:var(--muted);line-height:1.55;}
+.item-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.item-badge{
+  font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 8px;border-radius:50px;
+}
+.badge-popular{background:rgba(196,150,90,.15);color:var(--caramel);}
+.badge-new{background:rgba(50,180,100,.12);color:#2a9a50;}
+.badge-hot{background:rgba(220,60,60,.1);color:#c03030;}
+.badge-vegan{background:rgba(80,160,80,.1);color:#3a8840;}
+.badge-sin-gluten{background:rgba(100,120,200,.1);color:#5060a0;}
+
+/* NO-IMAGE VARIANT */
+.item-card.no-img .item-body{padding:16px 16px 14px;}
+
+/* ═══════════════════════════════════════
+   FEATURED HERO ITEM
+═══════════════════════════════════════ */
+.hero-item{
+  margin:0 16px 12px;
+  background:var(--espresso);
+  border-radius:20px;overflow:hidden;
+  position:relative;
+  box-shadow:0 12px 48px rgba(28,15,7,.25);
+}
+.hero-item-img{height:180px;overflow:hidden;position:relative;}
+.hero-item-img img{width:100%;height:100%;object-fit:cover;opacity:.75;}
+.hero-item-img::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(28,15,7,.95) 0%,rgba(28,15,7,.2) 60%,transparent 100%);
+}
+.hero-item-body{padding:16px 18px 18px;}
+.hero-item-tag{
+  display:inline-block;
+  background:var(--grad);color:var(--espresso);
+  font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 10px;border-radius:50px;margin-bottom:8px;
+}
+.hero-item-name{
+  font-family:'Playfair Display',serif;
+  font-size:1.25rem;font-weight:700;font-style:italic;
+  color:var(--cream);margin-bottom:4px;
+}
+.hero-item-desc{font-size:.78rem;color:rgba(245,236,215,.6);line-height:1.6;margin-bottom:12px;}
+.hero-item-footer{display:flex;align-items:center;justify-content:space-between;}
+.hero-item-price{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;font-weight:700;color:var(--caramel);
+}
+.hero-item-cta{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--caramel);color:var(--espresso);
+  padding:9px 18px;border-radius:50px;
+  font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  transition:all .2s;
+}
+.hero-item-cta:hover{background:var(--caramel-light);}
+
+/* ═══════════════════════════════════════
+   SECTION DIVIDER
+═══════════════════════════════════════ */
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:8px 20px 0;
+}
+
+/* ═══════════════════════════════════════
+   HORARIOS / INFO BANNER
+═══════════════════════════════════════ */
+.info-banner{
+  background:var(--espresso);
+  margin:24px 16px;border-radius:16px;
+  padding:20px;overflow:hidden;position:relative;
+}
+.info-banner::before{
+  content:'';position:absolute;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(196,150,90,.15) 0%,transparent 70%);
+  top:-60px;right:-40px;pointer-events:none;
+}
+.info-banner-title{
+  font-family:'Playfair Display',serif;
+  font-size:.85rem;font-style:italic;
+  color:var(--caramel);margin-bottom:12px;letter-spacing:.02em;
+}
+.info-row{
+  display:flex;align-items:center;gap:10px;
+  color:rgba(245,236,215,.7);font-size:.78rem;
+  padding:5px 0;
+}
+.info-icon{font-size:.9rem;flex-shrink:0;}
+.info-banner-wa{
+  display:flex;align-items:center;gap:8px;
+  background:#25D366;color:#fff;
+  padding:11px 18px;border-radius:10px;
+  font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  margin-top:16px;justify-content:center;
+  transition:background .2s;
+}
+.info-banner-wa:hover{background:#1da855;}
+.info-banner-wa a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;width:100%;justify-content:center;}
+
+/* ═══════════════════════════════════════
+   PIE DE LAPSO
+═══════════════════════════════════════ */
+.asbit-footer{
+  background:var(--espresso);
+  margin:24px 16px;border-radius:16px;
+  padding:18px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  border:1px solid rgba(196,150,90,.15);
+}
+.asbit-left{display:flex;align-items:center;gap:10px;}
+.asbit-badge{
+  background:var(--grad);color:var(--espresso);
+  font-size:.55rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  padding:4px 10px;border-radius:50px;white-space:nowrap;
+  font-family:'DM Sans',sans-serif;
+}
+.asbit-text{font-size:.7rem;color:rgba(245,236,215,.5);line-height:1.5;}
+.asbit-text strong{color:var(--caramel);}
+.asbit-logo{
+  font-family:'DM Sans',sans-serif;
+  font-size:.85rem;font-weight:700;letter-spacing:.04em;
+  color:rgba(245,236,215,.25);white-space:nowrap;
+}
+.asbit-logo span{color:var(--caramel);}
+
+/* ═══════════════════════════════════════
+   BOTTOM FIXED WA
+═══════════════════════════════════════ */
+.wa-fixed{
+  position:fixed;bottom:0;left:0;right:0;z-index:700;
+  background:rgba(251,246,238,.97);
+  backdrop-filter:blur(16px);
+  border-top:1px solid var(--border-soft);
+  padding:12px 20px;
+  display:flex;gap:10px;align-items:center;
+}
+.wa-fixed-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:#25D366;color:#fff;
+  padding:13px;border-radius:12px;
+  font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  transition:background .2s;
+  text-decoration:none;
+}
+.wa-fixed-btn:hover{background:#1da855;}
+.wa-fixed-info{
+  text-align:right;
+  flex-shrink:0;
+}
+.wa-fixed-label{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+.wa-fixed-tel{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;color:var(--espresso);}
+
+/* ═══════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════ */
+.section-empty{
+  text-align:center;padding:32px 20px;
+  color:var(--muted);font-size:.85rem;
+}
+
+/* ═══════════════════════════════════════
+   ALLERGEN NOTE
+═══════════════════════════════════════ */
+.allergen-note{
+  font-size:.68rem;color:var(--muted);
+  text-align:center;padding:8px 20px 0;
+  line-height:1.6;
+}
+
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(196,150,90,.3);border-radius:2px;}
+
+/* ═══════════════════════════════════════
+   DESKTOP CENTERING
+═══════════════════════════════════════ */
+@media(min-width:520px){
+  body{max-width:480px;margin:0 auto;box-shadow:0 0 60px rgba(28,15,7,.12);}
+}
+
+.tab-btn{text-decoration:none;}
+.menu-section,.aviso-demo{scroll-margin-top:5rem;}
+.aviso-demo{margin:12px 16px 24px;padding:16px;background:var(--cream);border-radius:14px;color:var(--espresso);}
+.aviso-demo h2{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:5px;}
+.enlace-lapso{
+  display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:50px;
+  border:1px solid var(--caramel);color:var(--cream);font-size:.75rem;text-decoration:none;text-align:center;
+}
+.enlace-lapso:hover{background:rgba(196,150,90,.25);}
+:focus-visible{outline:3px solid var(--caramel);outline-offset:2px;}
+dialog{
+  position:fixed;inset:0;margin:auto;width:min(90%,26rem);padding:24px;
+  border:1px solid var(--latte);border-radius:16px;background:var(--milk);color:var(--espresso);
+}
+dialog::backdrop{background:rgba(28,15,7,.7);}
+dialog p{margin:12px 0;}
+.dialog-mensaje{padding:12px;border-radius:10px;background:#e2eddc;}
+dialog button{
+  min-height:44px;padding:8px 16px;border:0;border-radius:8px;
+  background:var(--espresso);color:var(--cream);font:inherit;cursor:pointer;
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-top">
+    <div class="header-line"></div>
+    <div class="header-icon">☕</div>
+    <div class="header-line"></div>
+  </div>
+  <h1 class="logo-text">ALMA Café</h1>
+  <div class="logo-sub">Carta de demostración</div>
+  <div class="header-pills">
+    <div class="h-pill"><div class="h-pill-dot"></div>Café de origen</div>
+    <div class="h-pill"><div class="h-pill-dot"></div>Pastelería artesanal</div>
+    <div class="h-pill"><div class="h-pill-dot"></div>Brunch fin de semana</div>
+  </div>
+  <div class="scroll-hint">Menú, precios y horarios de ejemplo</div>
+</header>
+
+<!-- ══ TAB NAV ═════════════════════════════════════════ -->
+<nav class="tab-nav" id="tabNav" aria-label="Categorías de la carta">
+  <a class="tab-btn active" href="#calientes" data-tab="calientes">
+    <span class="tab-emoji">☕</span>Calientes
+  </a>
+  <a class="tab-btn" href="#frias" data-tab="frias">
+    <span class="tab-emoji">🧊</span>Frías
+  </a>
+  <a class="tab-btn" href="#especialidad" data-tab="especialidad">
+    <span class="tab-emoji">✨</span>Especialidad
+  </a>
+  <a class="tab-btn" href="#pasteleria" data-tab="pasteleria">
+    <span class="tab-emoji">🥐</span>Pastelería
+  </a>
+  <a class="tab-btn" href="#brunch" data-tab="brunch">
+    <span class="tab-emoji">🍳</span>Brunch
+  </a>
+  <a class="tab-btn" href="#info" data-tab="info">
+    <span class="tab-emoji">📍</span>Info
+  </a>
+</nav>
+
+<!-- ══════════════════════════════════════════════════
+   ☕ BEBIDAS CALIENTES
+══════════════════════════════════════════════════ -->
+<main id="menu">
+<section class="menu-section" id="calientes">
+  <div class="section-header">
+    <div class="section-icon-wrap">☕</div>
+    <div>
+      <h2 class="section-name">Bebidas Calientes</h2>
+      <div class="section-desc">Preparadas al momento con granos de especialidad</div>
+    </div>
+  </div>
+
+  <!-- FEATURED HERO ITEM -->
+  <div class="hero-item">
+    <div class="hero-item-img">
+      <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&amp;w=960&amp;auto=format&amp;fit=crop" alt="Latte Arte" decoding="async" fetchpriority="high"/>
+    </div>
+    <div class="hero-item-body">
+      <div class="hero-item-tag">⭐ El más pedido</div>
+      <div class="hero-item-name">Latte de Vainilla ALMA</div>
+      <div class="hero-item-desc">Espresso doble + leche texturizada + vainilla natural de Madagascar. Con arte latte incluido.</div>
+      <div class="hero-item-footer">
+        <div class="hero-item-price">Gs. 22.000</div>
+        <a href="#pedidos-demo" data-mensaje-demo="Hola! Quiero pedir un Latte de Vainilla ALMA ☕" class="hero-item-cta">Pedir →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="items-list">
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Espresso" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Espresso</div>
+          <div class="item-price">Gs. 12.000</div>
+        </div>
+        <div class="item-desc">Shot doble de granos de origen. Intenso, limpio y con retrogusto largo.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Clásico</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Cappuccino" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Cappuccino Italiano</div>
+          <div class="item-price">Gs. 18.000</div>
+        </div>
+        <div class="item-desc">Espresso + leche texturizada + espuma sedosa. Proporciones exactas al estilo italiano.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Favorito</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Flat White" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Flat White</div>
+          <div class="item-price">Gs. 20.000</div>
+        </div>
+        <div class="item-desc">Ristretto doble con leche microespumada. Más concentrado y aterciopelado que el latte.</div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1484980972926-edee96e0960d?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Chocolate caliente" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Chocolate Caliente</div>
+          <div class="item-price">Gs. 18.000</div>
+        </div>
+        <div class="item-desc">Cacao 70% + leche entera + canela. Espeso, reconfortante y sin mezclas industriales.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Sin gluten</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Té de Autor</div>
+          <div class="item-price">Gs. 15.000</div>
+        </div>
+        <div class="item-desc">Selección rotativa de tés premium. Preguntá al barista por la variedad del día.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Vegano</span>
+          <span class="item-badge badge-new">Rotativo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Cortado Español</div>
+          <div class="item-price">Gs. 14.000</div>
+        </div>
+        <div class="item-desc">Espresso con un chorrito de leche caliente. Simple, rápido y perfecto.</div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   🧊 BEBIDAS FRÍAS
+══════════════════════════════════════════════════ -->
+<section class="menu-section" id="frias">
+  <div class="section-header">
+    <div class="section-icon-wrap">🧊</div>
+    <div>
+      <h2 class="section-name">Bebidas Frías</h2>
+      <div class="section-desc">Refrescantes para el calor paraguayo</div>
+    </div>
+  </div>
+
+  <div class="items-list">
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Cold Brew" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Cold Brew 24h</div>
+          <div class="item-price">Gs. 22.000</div>
+        </div>
+        <div class="item-desc">Extracción en frío durante 24 horas. Suave, sin acidez y con cafeína natural alta.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Top verano</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Iced Latte" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Iced Caramel Latte</div>
+          <div class="item-price">Gs. 22.000</div>
+        </div>
+        <div class="item-desc">Espresso sobre hielo + leche entera + caramelo artesanal. Dulce y equilibrado.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Favorito</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Matcha" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Iced Matcha Latte</div>
+          <div class="item-price">Gs. 24.000</div>
+        </div>
+        <div class="item-desc">Matcha ceremonial japonés grado A + leche de avena + hielo. Sin café, con energía.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-new">Nuevo</span>
+          <span class="item-badge badge-vegan">Vegano</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1577805947697-89e18249d767?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Frappé" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Frappé de Chocolate</div>
+          <div class="item-price">Gs. 24.000</div>
+        </div>
+        <div class="item-desc">Cacao oscuro + leche + hielo + crema batida. Postre en forma de vaso.</div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Pink Latte</div>
+          <div class="item-price">Gs. 22.000</div>
+        </div>
+        <div class="item-desc">Remolacha + leche de almendra + cardamomo + hielo. Rosa, suave y sin café.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Vegano</span>
+          <span class="item-badge badge-sin-gluten">Sin gluten</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Limonada Menta</div>
+          <div class="item-price">Gs. 16.000</div>
+        </div>
+        <div class="item-desc">Limón fresco exprimido + menta + agua gasificada. Refrescante sin azúcar agregada.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Vegano</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   ✨ CAFÉS DE ESPECIALIDAD
+══════════════════════════════════════════════════ -->
+<section class="menu-section" id="especialidad">
+  <div class="section-header">
+    <div class="section-icon-wrap">✨</div>
+    <div>
+      <h2 class="section-name">Cafés de Especialidad</h2>
+      <div class="section-desc">Métodos alternativos y granos únicos</div>
+    </div>
+  </div>
+
+  <div class="hero-item">
+    <div class="hero-item-img">
+      <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&amp;w=960&amp;auto=format&amp;fit=crop" alt="Pour Over" decoding="async" loading="lazy"/>
+    </div>
+    <div class="hero-item-body">
+      <div class="hero-item-tag">🌍 Café de origen</div>
+      <div class="hero-item-name">Pour Over — Etiopía Yirgacheffe</div>
+      <div class="hero-item-desc">Notas de jazmín, durazno y miel. Preparación artesanal en 4 minutos. El café como una experiencia sensorial.</div>
+      <div class="hero-item-footer">
+        <div class="hero-item-price">Gs. 28.000</div>
+        <a href="#pedidos-demo" data-mensaje-demo="Hola! Quiero saber más sobre el Pour Over Etiopía de ALMA Café" class="hero-item-cta">Consultar →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="items-list">
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Aeropress" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">AeroPress Colombia</div>
+          <div class="item-price">Gs. 25.000</div>
+        </div>
+        <div class="item-desc">Grano colombiano Huila. Notas de chocolate oscuro y ciruela. Cuerpo espeso y limpio.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-new">Método alternativo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Chemex" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Chemex Brasil Cerrado</div>
+          <div class="item-price">Gs. 26.000</div>
+        </div>
+        <div class="item-desc">Grano brasileño natural. Notas de avellana, caramelo y cuerpo cremoso. Ideal para empezar el día.</div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Espresso de Origen (Tasting)</div>
+          <div class="item-price">Gs. 18.000</div>
+        </div>
+        <div class="item-desc">Shot simple del grano del mes. Rotamos origen cada 30 días. Preguntá al barista cuál tenemos hoy.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Rotativo mensual</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Degustación de 3 Orígenes</div>
+          <div class="item-price">Gs. 55.000</div>
+        </div>
+        <div class="item-desc">3 shots de distintos orígenes para comparar perfiles. La experiencia preferida de los amantes del café.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-new">Experiencia</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="allergen-note">Todos nuestros granos son de trazabilidad verificada · Sin mezclas industriales</div>
+  <div class="divider" style="margin-top:16px;"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   🥐 PASTELERÍA
+══════════════════════════════════════════════════ -->
+<section class="menu-section" id="pasteleria">
+  <div class="section-header">
+    <div class="section-icon-wrap">🥐</div>
+    <div>
+      <h2 class="section-name">Pastelería Artesanal</h2>
+      <div class="section-desc">Hecho a mano en nuestra cocina cada mañana</div>
+    </div>
+  </div>
+
+  <div class="items-list">
+    <div class="item-card featured">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Croissant" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Croissant de Manteca</div>
+          <div class="item-price">Gs. 14.000</div>
+        </div>
+        <div class="item-desc">Hojaldrado clásico con manteca francesa. Crujiente, dorado y recién salido del horno.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-hot">🔥 Hecho hoy</span>
+          <span class="item-badge badge-popular">Estrella</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card featured">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Cheesecake" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Cheesecake de Frutos Rojos</div>
+          <div class="item-price">Gs. 28.000</div>
+        </div>
+        <div class="item-desc">Cremosa, con base de galleta y coulis de frambuesa fresca. Se agota rápido.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Top del día</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1504877191651-354ad1884bbe?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Brownie" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Brownie con Helado</div>
+          <div class="item-price">Gs. 26.000</div>
+        </div>
+        <div class="item-desc">Brownie tibio de chocolate 70% + bola de helado de vainilla. Irresistible.</div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1486427944299-d1955d23e34d?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Muffin" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Muffin Arándanos y Limón</div>
+          <div class="item-price">Gs. 14.000</div>
+        </div>
+        <div class="item-desc">Con arándanos frescos y ralladura de limón. Esponjoso y con cobertura crujiente.</div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Tostado Gourmet</div>
+          <div class="item-price">Gs. 28.000</div>
+        </div>
+        <div class="item-desc">Pan brioche + queso brie + jamón serrano + rúcula + mermelada de higos. Salado perfecto.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Almuerzo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Cookie de Chocolate Chips</div>
+          <div class="item-price">Gs. 10.000</div>
+        </div>
+        <div class="item-desc">Grande, borde crujiente, centro suave. El compañero perfecto para el café.</div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Torta del Día (porción)</div>
+          <div class="item-price">Gs. 24.000</div>
+        </div>
+        <div class="item-desc">Rotamos cada día. Consultá al momento cuál tenemos disponible hoy.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-new">Rotativa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="divider"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   🍳 BRUNCH
+══════════════════════════════════════════════════ -->
+<section class="menu-section" id="brunch">
+  <div class="section-header">
+    <div class="section-icon-wrap">🍳</div>
+    <div>
+      <h2 class="section-name">Brunch</h2>
+      <div class="section-desc">Sábados y Domingos · 8:00 – 13:00 hs</div>
+    </div>
+  </div>
+
+  <div class="hero-item">
+    <div class="hero-item-img">
+      <img src="https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?q=80&amp;w=960&amp;auto=format&amp;fit=crop" alt="Brunch" decoding="async" loading="lazy"/>
+    </div>
+    <div class="hero-item-body">
+      <div class="hero-item-tag">🌅 Solo fines de semana</div>
+      <div class="hero-item-name">Mesa Brunch Completa</div>
+      <div class="hero-item-desc">Croissant + tostado gourmet + fruta fresca + jugo natural + café a elección. Para 1 persona. El ritual del finde.</div>
+      <div class="hero-item-footer">
+        <div class="hero-item-price">Gs. 95.000</div>
+        <a href="#pedidos-demo" data-mensaje-demo="Hola! Quiero reservar para el brunch del fin de semana en ALMA Café 🌅" class="hero-item-cta">Reservar →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="items-list">
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1493770348161-369560ae357d?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Huevos benedict" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Huevos Benedict</div>
+          <div class="item-price">Gs. 58.000</div>
+        </div>
+        <div class="item-desc">Huevos pochados + jamón + muffin inglés + salsa holandesa casera. Brunch clásico.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-popular">Estrella brunch</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card">
+      <div class="item-img">
+        <img src="https://images.unsplash.com/photo-1565299543923-37dd37887442?q=80&amp;w=420&amp;auto=format&amp;fit=crop" alt="Waffles" decoding="async" loading="lazy"/>
+      </div>
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Waffles con Frutas</div>
+          <div class="item-price">Gs. 52.000</div>
+        </div>
+        <div class="item-desc">Waffles crujientes + crema chantilly + frutas frescas + miel de maple. Dulce perfecto.</div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Tostada de Aguacate</div>
+          <div class="item-price">Gs. 45.000</div>
+        </div>
+        <div class="item-desc">Pan de masa madre + palta + huevo pochado + semillas + ají. Liviano y sabroso.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Vegano sin huevo</span>
+          <span class="item-badge badge-new">Nuevo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">Granola con Yogur</div>
+          <div class="item-price">Gs. 35.000</div>
+        </div>
+        <div class="item-desc">Granola artesanal + yogur natural + frutas de estación + miel. Fresco y saludable.</div>
+        <div class="item-badges">
+          <span class="item-badge badge-vegan">Sin gluten</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO BRUNCH -->
+  <div style="margin:0 16px;background:rgba(196,150,90,.08);border:1px dashed rgba(196,150,90,.3);border-radius:14px;padding:16px 18px;">
+    <div style="font-size:.72rem;color:var(--caramel);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;">📅 Brunch solo sábados y domingos</div>
+    <div style="font-size:.78rem;color:var(--muted);line-height:1.6;">Horario: 8:00 – 13:00 hs · Recomendamos reservar lugar el viernes. Mesas limitadas para garantizar calidad.</div>
+  </div>
+  <div class="divider" style="margin-top:24px;"></div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+   📍 INFO Y CONTACTO
+══════════════════════════════════════════════════ -->
+<section class="menu-section" id="info">
+  <div class="section-header">
+    <div class="section-icon-wrap">📍</div>
+    <div>
+      <h2 class="section-name">Info & Contacto</h2>
+      <div class="section-desc">Todo lo que necesitás saber</div>
+    </div>
+  </div>
+
+  <div class="info-banner">
+    <div class="info-banner-title">Horarios de atención</div>
+    <div class="info-row"><span class="info-icon">🕗</span>Lunes a Viernes: 7:00 – 21:00 hs</div>
+    <div class="info-row"><span class="info-icon">🕙</span>Sábados y Domingos: 8:00 – 22:00 hs</div>
+    <div class="info-row"><span class="info-icon">🥐</span>Brunch (sáb – dom): 8:00 – 13:00 hs</div>
+    <div style="height:1px;background:rgba(245,236,215,.08);margin:14px 0;"></div>
+    <div class="info-banner-title">Dónde estamos</div>
+    <div class="info-row"><span class="info-icon">📍</span>Local de ejemplo · Asunción, Paraguay</div>
+    <div class="info-row"><span class="info-icon">📶</span>Wi-Fi gratuito · Tomas de corriente en cada mesa</div>
+    <div class="info-row"><span class="info-icon">🐾</span>Pet friendly en terraza exterior</div>
+    <div style="height:1px;background:rgba(245,236,215,.08);margin:14px 0;"></div>
+    <div class="info-banner-title">Reservas y pedidos</div>
+    <div class="info-banner-wa">
+      <a href="#pedidos-demo" data-mensaje-demo="Hola ALMA Café! Vi la carta y quiero consultar ☕">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Simulá una consulta
+      </a>
+    </div>
+  </div>
+
+  <!-- COMBOS / PROMOS -->
+  <div style="padding:0 16px 8px;">
+    <div style="font-size:.62rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--caramel);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+      <span style="flex:0 0 20px;height:1px;background:var(--caramel);display:inline-block;"></span>
+      Combos del día
+    </div>
+    <div class="item-card no-img">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">☕ Café + Croissant</div>
+          <div class="item-price">Gs. 28.000</div>
+        </div>
+        <div class="item-desc">Cualquier café caliente + croissant de manteca. El desayuno perfecto.</div>
+        <div class="item-badges"><span class="item-badge badge-popular">Ahorrás Gs. 4.000</span></div>
+      </div>
+    </div>
+    <div class="item-card no-img" style="margin-top:10px;">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">🧊 Cold Brew + Postre</div>
+          <div class="item-price">Gs. 42.000</div>
+        </div>
+        <div class="item-desc">Cold Brew 24h + brownie o cheesecake a elección.</div>
+        <div class="item-badges"><span class="item-badge badge-popular">Ahorrás Gs. 6.000</span></div>
+      </div>
+    </div>
+    <div class="item-card no-img" style="margin-top:10px;">
+      <div class="item-body">
+        <div class="item-top">
+          <div class="item-name">✨ Tasting Experience</div>
+          <div class="item-price">Gs. 75.000</div>
+        </div>
+        <div class="item-desc">Degustación de 3 orígenes + porción de pastelería del día. Para los amantes del café.</div>
+        <div class="item-badges"><span class="item-badge badge-new">Experiencia</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALLERGEN / NOTES -->
+  <div style="margin:20px 16px;padding:16px;background:var(--milk);border-radius:14px;border:1px solid var(--border-soft);">
+    <div style="font-size:.65rem;font-weight:600;color:var(--mocha);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;">🌾 Información Alérgenos</div>
+    <div style="font-size:.75rem;color:var(--muted);line-height:1.7;">Nuestros productos se preparan en un ambiente donde se manipulan <strong>gluten, lácteos, huevos y frutos secos</strong>. Si tenés alguna alergia o intolerancia, avisanos al momento del pedido. · Los precios incluyen IVA.</div>
+  </div>
+</section>
+
+<section class="aviso-demo" id="pedidos-demo" aria-labelledby="titulo-pedidos">
+  <h2 id="titulo-pedidos">Pedidos de demostración</h2>
+  <p>Explorá cómo se vería un mensaje de pedido o reserva por WhatsApp.</p>
+</section>
+</main>
+
+<footer class="asbit-footer">
+  <div class="asbit-left">
+    <div class="asbit-badge">Carta digital</div>
+    <div class="asbit-text">Carta de demostración de <strong>Lapso</strong></div>
+  </div>
+  <a href="../menu-digital-qr/" class="enlace-lapso">Quiero una carta así →</a>
+</footer>
+
+<!-- ══ BOTTOM WA ════════════════════════════════════ -->
+<div class="wa-fixed">
+  <a href="#pedidos-demo" data-mensaje-demo="Hola ALMA Café! Vi la carta y quiero hacer un pedido ☕" class="wa-fixed-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    Simulá un pedido
+  </a>
+  <div class="wa-fixed-info">
+    <div class="wa-fixed-label">Horario</div>
+    <div class="wa-fixed-tel">7:00 – 22:00</div>
+  </div>
+</div>
+
+<dialog id="vista-pedido" aria-labelledby="titulo-vista-pedido">
+  <h2 id="titulo-vista-pedido">Ejemplo de mensaje</h2>
+  <p class="dialog-mensaje"></p>
+  <p>Simulación de un mensaje de WhatsApp.</p>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+
+<script>
+const vistaPedido = document.getElementById('vista-pedido');
+document.querySelectorAll('[data-mensaje-demo]').forEach((enlace) => {
+  enlace.addEventListener('click', (evento) => {
+    if (typeof vistaPedido.showModal !== 'function') return;
+    evento.preventDefault();
+    vistaPedido.querySelector('.dialog-mensaje').textContent = enlace.dataset.mensajeDemo;
+    vistaPedido.showModal();
+  });
+});
+
+const navegacion = document.getElementById('tabNav');
+const pestanas = navegacion.querySelectorAll('[data-tab]');
+if ('IntersectionObserver' in window) {
+  const movimiento = matchMedia('(prefers-reduced-motion: reduce)');
+  const observador = new IntersectionObserver((entradas) => {
+    for (const entrada of entradas) {
+      if (!entrada.isIntersecting) continue;
+      for (const pestana of pestanas) {
+        const activa = pestana.dataset.tab === entrada.target.id;
+        pestana.classList.toggle('active', activa);
+        if (activa) {
+          pestana.setAttribute('aria-current', 'location');
+          navegacion.scrollTo({
+            left: pestana.offsetLeft - (navegacion.clientWidth - pestana.offsetWidth) / 2,
+            behavior: movimiento.matches ? 'instant' : 'smooth',
+          });
+        } else {
+          pestana.removeAttribute('aria-current');
+        }
+      }
+    }
+  }, { rootMargin: '-56px 0px -55% 0px' });
+  pestanas.forEach((pestana) => observador.observe(document.getElementById(pestana.dataset.tab)));
+}
+</script>
+</body>
+</html>

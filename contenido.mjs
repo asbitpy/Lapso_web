@@ -29,8 +29,14 @@ export const demos = [
   { titulo: 'Panadería y pastelería', resumen: 'Productos y pedidos por WhatsApp.', url: `${baseDemos}/DEMO-PANADERIA/`, id: 'panaderia', marca: 'MIGA', destacado: 'El pan que huele a hogar.' },
 ];
 
-// Agregar los trabajos reales cuando estén listos para mostrarse públicamente.
-export const trabajos = [];
+export const trabajos = [
+  {
+    titulo: 'Estudio Jurídico Blas Santander',
+    resumen: 'Diseño web y SEO local para un estudio jurídico de San Lorenzo. La web presenta las áreas de práctica, la zona de atención y un acceso directo a WhatsApp.',
+    url: 'https://asbitpy.github.io/Estudio-juridico-Blas-Santander/',
+    imagen: 'estudio-blas-santander.jpg',
+  },
+];
 
 export const carta = [
   { titulo: 'Cafés', id: 'cafes', productos: [

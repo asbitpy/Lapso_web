@@ -14,6 +14,7 @@ const rutaBase = sitio?.pathname.replace(/\/+$/, '') ?? '';
 const urlPublica = sitio ? sitio.origin + rutaBase : '';
 const rutaImagenes = githubPages ? '/public/img/' : '/img/';
 const rutaCartaDemo = '/carta-demo/';
+const rutaCartaAlma = '/carta-alma/';
 const rutaEnlaces = '/enlaces/';
 
 function htmlParaPages(html) {
@@ -204,7 +205,7 @@ function muestras(elementos) {
   return `<div class="muestras">${elementos.map((item) => {
     const archivo = item.imagen ?? `demo-${item.id}.webp`;
     const visual = existsSync(join(publicos, 'img', archivo))
-      ? foto(archivo, `Vista de la web de ${item.titulo.toLowerCase()}`, 'width="600" height="340" loading="lazy"')
+      ? foto(archivo, '', 'width="600" height="340" loading="lazy"')
       : `<div class="muestra__referencia muestra__referencia--${esc(item.id ?? 'cafe')}"><small>${esc(item.marca ?? item.titulo)}</small><p>${esc(item.destacado ?? item.resumen)}</p></div>`;
     return `<article class="muestra"><a class="muestra__visual" href="${esc(item.url)}" aria-label="Abrir la web de ${esc(item.titulo.toLowerCase())}">${visual}</a>
       <h3>${esc(item.titulo)}</h3><p>${esc(item.resumen)}</p><a class="enlace" href="${esc(item.url)}" aria-label="Ver ${item.id ? 'demo' : 'trabajo'} de ${esc(item.titulo.toLowerCase())}">${item.id ? 'Ver demo' : 'Ver trabajo'}</a></article>`;
@@ -222,8 +223,8 @@ const home = cabecera({
   acciones: boton('Explorá los servicios', '#servicios') + boton('Conocé AS ADMIN', '/as-admin/', 'borde'),
   visual: `${foto('cafe.jpg', 'Una cafetería con una carta digital abierta en el celular y un cartel QR sobre la mesa.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">Ejemplo de carta digital</span>`,
 }) + `<section class="carta-en-inicio seccion--tinta" aria-labelledby="titulo-carta-inicio"><div class="contenedor carta-en-inicio__interior">
-  <div><h2 id="titulo-carta-inicio">Probá una carta digital con QR</h2><p class="bajada">Explorá el menú de Café San Lorenzo con fotos, categorías y precios de ejemplo en guaraníes.</p></div>
-  <div class="acciones">${boton('Abrí la carta de prueba', rutaCartaDemo, 'blanco')}${boton('Quiero una para mi local', '/menu-digital-qr/', 'borde')}</div>
+  <div><h2 id="titulo-carta-inicio">Probá una carta digital con QR</h2><p class="bajada">Explorá dos cartas de ejemplo. En la de ALMA Café podés ver cafés, pastelería y brunch, y simular un pedido.</p></div>
+  <div class="acciones">${boton('Explorá la carta de ALMA Café', rutaCartaAlma, 'blanco')}${boton('Abrí la carta de Café San Lorenzo', rutaCartaDemo, 'borde')}</div>
 </div></section>
 <section class="seccion" id="servicios"><div class="contenedor"><h2>Servicios para tu negocio</h2>
   ${filas(servicios.map(({ titulo, resumen, url }) => [titulo, resumen, url]))}</div></section>
@@ -232,7 +233,7 @@ const home = cabecera({
   <section class="seccion seccion--tinta"><div class="contenedor"><p class="etiqueta">AS ADMIN</p><div class="seccion__titulo"><div><h2>Gestioná tu negocio<br>desde un solo lugar.</h2><p class="bajada">Turnos, clientes, pedidos, stock, caja y gastos.</p></div>${boton('Conocé AS ADMIN', '/as-admin/')}</div>
   ${panelEscritorio()}</div></section>
   <section class="seccion"><div class="contenedor"><div class="seccion__titulo"><h2>Webs que podés explorar</h2><a class="enlace" href="/portafolio/">Ver todo el portafolio</a></div>
-  ${muestras(demos.slice(0, 3))}</div></section>` + cierre('Contanos qué querés mejorar en tu negocio.');
+  ${muestras([...trabajos, ...demos].slice(0, 3))}</div></section>` + cierre('Contanos qué querés mejorar en tu negocio.');
 
 const producto = `<section class="seccion seccion--tinta producto"><div class="contenedor"><p class="etiqueta">AS ADMIN</p>
   <h1>Turnos, ventas y stock<br> <span>en un solo lugar.</span></h1>
@@ -286,9 +287,9 @@ const automatizacion = cabecera({
   ],
 }) + cierre('¿Qué te preguntan todos los días?', undefined, 'automatizacion');
 
-const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá las webs que creamos para distintos rubros.' }) +
-  `<section class="seccion"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
-  (trabajos.length ? `<section class="seccion seccion--lila"><div class="contenedor"><h2>Trabajos reales</h2>${muestras(trabajos)}</div></section>` : '') +
+const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá trabajos de diseño web y SEO, y demos para distintos rubros.' }) +
+  (trabajos.length ? `<section class="seccion" id="trabajos"><div class="contenedor"><h2>Trabajos reales</h2>${muestras(trabajos)}</div></section>` : '') +
+  `<section class="seccion seccion--lila"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
   cierre('¿Te imaginás una web así para tu negocio?', undefined, 'portafolio');
 
 function mostrarCarta() {
@@ -318,9 +319,11 @@ const cartaDemo = `<header class="carta-demo__barra"><div class="carta-demo__con
 const menuDigital = cabecera({
   etiqueta: 'Menú digital con QR', titulo: 'Tu carta, lista', acento: 'para escanear.',
   texto: 'Mostrá tus productos, fotos y precios. Actualizá tu carta sin volver a imprimir.',
-  acciones: boton('Ver carta de ejemplo', rutaCartaDemo),
+  acciones: boton('Explorá la carta de ALMA Café', rutaCartaAlma),
   visual: `${foto('cafe.jpg', 'Carta digital de una cafetería en pantalla y cartel con QR ilustrativo.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">QR ilustrativo</span>`,
-}) + `<section class="seccion seccion--linea" id="carta-de-ejemplo"><div class="contenedor"><h2>Explorá una carta de ejemplo</h2><p class="bajada">Café San Lorenzo · Productos y precios ilustrativos.</p>${mostrarCarta()}
+}) + `<section class="seccion seccion--linea"><div class="contenedor"><h2>ALMA Café</h2><p class="bajada">Una carta con cinco categorías, productos destacados, combos y una simulación de pedidos y reservas por WhatsApp.</p>
+  <div class="acciones">${boton('Abrí la carta de ALMA', rutaCartaAlma, 'borde')}<a class="boton boton--borde" href="/img/qr-carta-alma.png" download>Descargá el QR de ALMA</a></div></div></section>
+  <section class="seccion seccion--linea" id="carta-de-ejemplo"><div class="contenedor"><h2>Café San Lorenzo</h2><p class="bajada">Una carta sencilla con bebidas y pastelería. Productos y precios de ejemplo.</p>${mostrarCarta()}
   <div class="acciones">${boton('Abrí la carta completa', rutaCartaDemo, 'borde')}<a class="boton boton--borde" href="/img/qr-carta-demo.png" download>Descargá el QR de prueba</a></div></div></section>
   <section class="seccion seccion--lila"><div class="contenedor"><h2>Qué incluye tu carta</h2>${pasos([
     ['Carta para celular', 'Organizá tus productos por categoría y actualizá los precios.'], ['QR para tu local', 'Compartí el enlace desde la mesa, el mostrador o tu vitrina.'], ['Integración con tu web', 'Mostrá la misma carta dentro de tu sitio o compartila por WhatsApp.'],
@@ -443,7 +446,7 @@ const paginas = [
   ['/', 'Diseño web, SEO local y automatización en Paraguay', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
   ['/as-admin/', 'AS ADMIN', 'Software de gestión de turnos, ventas, stock y gastos para pequeños negocios y emprendedores.', producto],
   ['/automatizacion-whatsapp/', 'Automatización de WhatsApp', 'Respondé consultas, agendá turnos y conectá tu web con WhatsApp.', automatizacion],
-  ['/portafolio/', 'Portafolio de diseño web', 'Explorá las seis demos propias de Lapso para cafeterías, salones, clínicas, alojamientos y panaderías.', portfolio],
+  ['/portafolio/', 'Portafolio de diseño web y SEO', 'Explorá trabajos de Lapso, incluido el sitio y el SEO local del Estudio Jurídico Blas Santander, además de demos para distintos rubros.', portfolio],
   ['/menu-digital-qr/', 'Menú digital con QR', 'Creá una carta digital para tu cafetería o restaurante y compartila por QR.', menuDigital],
   [rutaCartaDemo, 'Café San Lorenzo · Carta de demostración', 'Explorá una carta de demostración de Lapso con cafés, pastelería, bebidas y precios en guaraníes.', cartaDemo, true],
   ['/diseno-web/', 'Diseño web', 'Páginas de servicios, landings y catálogos para negocios de Paraguay.', web],
@@ -457,7 +460,10 @@ const paginas = [
 ];
 
 await mkdir(salida, { recursive: true });
-if (!githubPages) await cp(publicos, salida, { recursive: true });
+if (!githubPages) {
+  await cp(publicos, salida, { recursive: true });
+  await cp(join(proyecto, rutaCartaAlma), join(salida, rutaCartaAlma), { recursive: true });
+}
 for (const [ruta, titulo, descripcion, contenido, borrador] of paginas) {
   const carpeta = join(salida, ruta.slice(1));
   await mkdir(carpeta, { recursive: true });
@@ -472,4 +478,4 @@ if (urlPublica) {
   await rm(join(salida, 'sitemap.xml'), { force: true });
 }
 await writeFile(join(salida, 'robots.txt'), urlPublica ? `User-agent: *\nAllow: /\nSitemap: ${urlPublica}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
-console.log(`Web de Lapso generada: ${paginas.length} páginas en ${githubPages ? 'la raíz para GitHub Pages' : 'dist/'}`);
+console.log(`Web de Lapso generada: ${paginas.length + 1} páginas en ${githubPages ? 'la raíz para GitHub Pages' : 'dist/'}`);
