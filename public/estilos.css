@@ -118,6 +118,22 @@ h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
 .seccion--tinta .panel img { border: 1px solid #76539c; box-shadow: 0 12px 28px #170d2590; }
 .seccion--linea { border-top: 1px solid var(--violeta); }
 .seccion__titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+.carta-en-inicio { padding-block: clamp(1.6rem, 4vw, 3.1rem); }
+.carta-en-inicio__interior { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.1rem 2rem; }
+.carta-en-inicio h2 { font-size: clamp(1.65rem, 3vw, 2.7rem); }
+.carta-en-inicio .bajada { margin-top: .55rem; }
+.carta-en-inicio .acciones { margin-top: 0; }
+.detalle-servicio { display: grid; gap: 1.6rem; }
+.preguntas h3 { margin-bottom: .65rem; }
+.preguntas details { border-top: 1px solid var(--linea); }
+.preguntas details:last-child { border-bottom: 1px solid var(--linea); }
+.preguntas summary { padding-block: .7rem; cursor: pointer; font-weight: 740; }
+.preguntas summary::marker { color: var(--violeta-oscuro); }
+.preguntas details p { padding: 0 0 .9rem 1.15rem; color: var(--muted); }
+.texto-legal { max-width: 46rem; }
+.texto-legal section + section { margin-top: 1.75rem; }
+.texto-legal h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); text-wrap: wrap; }
+.texto-legal p { margin-top: .65rem; }
 .filas, .pasos, .muestras { margin-top: 1.5rem; }
 .filas { display: grid; gap: 0 2rem; }
 .fila { display: grid; min-width: 0; align-content: center; padding: .85rem .7rem .85rem 1rem; border-bottom: 1px solid var(--linea); text-decoration: none; position: relative; }
@@ -231,6 +247,7 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 }
 
 @media (min-width: 55rem) {
+  .detalle-servicio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
   .nav-movil { display: none; }
   .nav-escritorio { display: flex; gap: clamp(.8rem, 2.7vw, 2.5rem); align-items: center; }
   .nav-escritorio a:not(.boton) { text-decoration: none; font-weight: 720; display: inline-flex; min-height: 2.75rem; align-items: center; }

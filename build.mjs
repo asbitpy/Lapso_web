@@ -192,6 +192,14 @@ function pasos(elementos) {
   return `<ol class="pasos">${elementos.map(([titulo, texto]) => `<li><strong>${esc(titulo)}</strong><span>${esc(texto)}</span></li>`).join('')}</ol>`;
 }
 
+function detalleServicio({ ejemplo, preguntas }) {
+  return `<section class="seccion seccion--lila"><div class="contenedor detalle-servicio">
+    <div><p class="etiqueta">Ejemplo de uso</p><h2>${esc(ejemplo[0])}</h2><p class="bajada">${esc(ejemplo[1])}</p></div>
+    <div class="preguntas"><h3>Antes de empezar</h3>${preguntas.map(([pregunta, respuesta]) => `
+      <details><summary>${esc(pregunta)}</summary><p>${esc(respuesta)}</p></details>`).join('')}</div>
+  </div></section>`;
+}
+
 function muestras(elementos) {
   return `<div class="muestras">${elementos.map((item) => {
     const archivo = item.imagen ?? `demo-${item.id}.webp`;
@@ -213,7 +221,11 @@ const home = cabecera({
   texto: 'Webs, SEO local y automatización de WhatsApp para negocios de Paraguay.',
   acciones: boton('Explorá los servicios', '#servicios') + boton('Conocé AS ADMIN', '/as-admin/', 'borde'),
   visual: `${foto('cafe.jpg', 'Una cafetería con una carta digital abierta en el celular y un cartel QR sobre la mesa.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">Ejemplo de carta digital</span>`,
-}) + `<section class="seccion seccion--linea" id="servicios"><div class="contenedor"><h2>Servicios para tu negocio</h2>
+}) + `<section class="carta-en-inicio seccion--tinta" aria-labelledby="titulo-carta-inicio"><div class="contenedor carta-en-inicio__interior">
+  <div><h2 id="titulo-carta-inicio">Probá una carta digital con QR</h2><p class="bajada">Explorá el menú de Café San Lorenzo con fotos, categorías y precios de ejemplo en guaraníes.</p></div>
+  <div class="acciones">${boton('Abrí la carta de prueba', rutaCartaDemo, 'blanco')}${boton('Quiero una para mi local', '/menu-digital-qr/', 'borde')}</div>
+</div></section>
+<section class="seccion" id="servicios"><div class="contenedor"><h2>Servicios para tu negocio</h2>
   ${filas(servicios.map(({ titulo, resumen, url }) => [titulo, resumen, url]))}</div></section>
   <section class="seccion"><div class="contenedor"><h2>Así se conectan en tu negocio</h2><p class="bajada">Un ejemplo para un salón de belleza.</p>
   ${pasos([['Te encuentran', 'Ven tu salón en Google.'], ['Te escriben', 'Consultan por WhatsApp.'], ['Agendás el turno', 'Lo gestionás desde AS ADMIN.']])}</div></section>
@@ -237,7 +249,13 @@ const producto = `<section class="seccion seccion--tinta producto"><div class="c
   <section class="seccion"><div class="contenedor">${filas([
     ['Configurá tu espacio de trabajo', 'Elegí los módulos que usás y sumá a tu equipo con sus propias cuentas y permisos.'],
     ['Conectá tu web y WhatsApp', 'Recibí consultas desde tu web. Un agente puede responder y ayudar a gestionar turnos.'],
-  ])}</div></section>` + cierre('¿Querés probar AS ADMIN?', 'Consultá por la beta', 'beta');
+  ])}</div></section>` + detalleServicio({
+    ejemplo: ['De un turno a la caja', 'Un salón puede revisar la agenda antes de abrir, marcar las citas atendidas durante el día y consultar ingresos y gastos al cierre. Cada persona del equipo entra con su propia cuenta.'],
+    preguntas: [
+      ['¿Me sirve si vendo productos?', 'Podés empezar con pedidos, inventario y caja. Si también atendés por cita, podés sumar la agenda.'],
+      ['¿Cómo consulto por la beta?', 'Escribinos con tu rubro y qué querés organizar primero. Te contamos qué módulos podés probar y cómo solicitar acceso.'],
+    ],
+  }) + cierre('¿Querés probar AS ADMIN?', 'Consultá por la beta', 'beta');
 
 const rubros = [
   ['Salones', 'Turnos y disponibilidad', 'Hola, soy Martina. ¿Tenés lugar para un lavado hoy?', 'Sí, a las 17:30. ¿Te sirve?'],
@@ -260,7 +278,13 @@ const automatizacion = cabecera({
   <p class="nota">La respuesta por voz depende de la integración del negocio.</p></div></section>
 <section class="seccion"><div class="contenedor"><h2>Cómo lo ponemos en marcha</h2>${pasos([
   ['Definimos las consultas', 'Revisamos qué te preguntan y qué necesita tu equipo.'], ['Conectamos tus canales', 'Vinculamos WhatsApp con tu web o agenda, según el caso.'], ['Probamos las respuestas', 'Validamos los mensajes y cuándo derivar cada consulta.'],
-])}</div></section>` + cierre('¿Qué te preguntan todos los días?', undefined, 'automatizacion');
+])}</div></section>` + detalleServicio({
+  ejemplo: ['Atendé consultas mientras trabajás', 'Si te escriben durante un servicio, el agente puede enviar tus horarios o consultar disponibilidad según la agenda conectada. Tu equipo recibe los casos que requieren una decisión y dedica menos tiempo a repetir respuestas.'],
+  preguntas: [
+    ['¿Con qué podemos empezar?', 'Con las consultas que más te interrumpen. Pasanos ejemplos de mensajes, las respuestas que usás y cuándo querés que intervenga tu equipo.'],
+    ['¿Se puede usar mi número actual?', 'Revisamos cómo está configurado tu número y qué opciones admite tu cuenta de WhatsApp antes de definir la conexión.'],
+  ],
+}) + cierre('¿Qué te preguntan todos los días?', undefined, 'automatizacion');
 
 const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá las webs que creamos para distintos rubros.' }) +
   `<section class="seccion"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
@@ -300,35 +324,69 @@ const menuDigital = cabecera({
   <div class="acciones">${boton('Abrí la carta completa', rutaCartaDemo, 'borde')}<a class="boton boton--borde" href="/img/qr-carta-demo.png" download>Descargá el QR de prueba</a></div></div></section>
   <section class="seccion seccion--lila"><div class="contenedor"><h2>Qué incluye tu carta</h2>${pasos([
     ['Carta para celular', 'Organizá tus productos por categoría y actualizá los precios.'], ['QR para tu local', 'Compartí el enlace desde la mesa, el mostrador o tu vitrina.'], ['Integración con tu web', 'Mostrá la misma carta dentro de tu sitio o compartila por WhatsApp.'],
-  ])}</div></section>` + cierre('¿Querés una carta digital para tu local?', undefined, 'menu');
+  ])}</div></section>` + detalleServicio({
+    ejemplo: ['Cambiá un precio y conservá el QR', 'Si cambia el precio del café o querés sumar un especial de temporada, actualizá la carta publicada. Los QR que ya imprimiste siguen abriendo el menú mientras se mantenga el mismo enlace.'],
+    preguntas: [
+      ['¿Qué te tengo que pasar?', 'Tu menú actual, con precios, categorías y descripciones. Si tenés logo y fotos propias, los usamos para adaptar la carta a tu local.'],
+      ['¿También puedo ponerla en Instagram o en mi web?', 'Sí. La carta tiene un enlace que podés compartir en tu perfil, en tu web y por WhatsApp. En el local, tus clientes pueden abrir ese mismo enlace al escanear el QR.'],
+    ],
+  }) + cierre('¿Querés una carta digital para tu local?', undefined, 'menu');
 
-function servicio({ etiqueta, titulo, acento, texto, botonTexto, tema, puntos, enlace, cierreTexto }) {
+function servicio({ etiqueta, titulo, acento, texto, botonTexto, tema, puntos, enlace, detalle, cierreTexto }) {
   return cabecera({ etiqueta, titulo, acento, texto, acciones: boton(botonTexto, contacto(tema)) }) +
     `<section class="seccion"><div class="contenedor"><h2>Qué podés incluir</h2>${filas(puntos)}${enlace ? `<div class="acciones">${boton(enlace[0], enlace[1], 'borde')}</div>` : ''}</div></section>` +
-    cierre(cierreTexto, undefined, tema);
+    detalleServicio(detalle) + cierre(cierreTexto, undefined, tema);
 }
 
 const web = servicio({ etiqueta: 'Diseño web', titulo: 'Una web que le hace fácil', acento: 'el siguiente paso a tu cliente.',
   texto: 'Mostrá lo que hacés y ayudá a las personas a consultar, reservar o pedir desde el celular.', botonTexto: 'Quiero una web para mi negocio', tema: 'web',
   puntos: [['Páginas de servicios', 'Mostrá qué hacés, tus horarios, ubicación y cómo sacar un turno.'], ['Landings para campañas', 'Dale un lugar claro a cada promoción o servicio que querés dar a conocer.'], ['Catálogos con pedidos por WhatsApp', 'Mostrá fotos, precios, talles y formas de entrega.'], ['Diseño adaptable', 'Presentá tu negocio con claridad desde el celular o la computadora.']],
+  detalle: {
+    ejemplo: ['Que tus clientes lleguen con una consulta más clara', 'Una tienda puede mostrar sus prendas con talles y precios. Desde cada producto, el cliente abre WhatsApp con el modelo que le interesa para consultar disponibilidad o hacer el pedido.'],
+    preguntas: [
+      ['¿Qué tipo de web me conviene?', 'Para promocionar un servicio puntual, una sola página puede alcanzar. Si ofrecés varios servicios, conviene darles espacio propio. Si vendés productos, un catálogo permite comparar antes de pedir.'],
+      ['¿Qué definimos para cotizar?', 'Qué querés que haga el visitante, qué contenido hace falta y qué conexiones necesitás. También revisamos si ya tenés dominio y cómo se harían las actualizaciones.'],
+    ],
+  },
   enlace: ['Ver demos del portafolio', '/portafolio/'], cierreTexto: 'Contanos qué querés que haga tu nueva web.',
 });
 
 const seo = servicio({ etiqueta: 'SEO local', titulo: 'Que te encuentren', acento: 'cuando buscan cerca.',
   texto: 'Ayudamos a que quienes buscan tu servicio en Google encuentren la información que necesitan para elegirte.', botonTexto: 'Consultá por SEO local', tema: 'seo',
-  puntos: [['Tu ficha en Google', 'Revisamos servicios, horarios, ubicación, fotos y formas de contacto.'], ['Tu web conectada a la búsqueda', 'Ordenamos la información por servicio y hacemos visible cómo pedir un turno.'], ['Reseñas accesibles', 'Facilitá el enlace a tu ficha después de una atención.'], ['Seguimiento', 'Revisá qué consultas llevan a tu web y qué información podés mejorar.']],
+  puntos: [['Tu ficha en Google y Maps', 'Revisamos categoría, servicios, horarios, ubicación o zona de atención, fotos y contacto.'], ['Tu web conectada a la búsqueda', 'Revisamos cómo Google encuentra tus páginas y organizamos el contenido por servicio.'], ['Reseñas accesibles', 'Compartí el enlace de reseñas después de atender y respondé las opiniones desde tu perfil.'], ['Seguimiento', 'Revisamos los datos disponibles en tu Perfil de Negocio y Search Console para priorizar mejoras.']],
+  detalle: {
+    ejemplo: ['De «dentista en San Lorenzo» a pedir un turno', 'Un consultorio puede mostrar en Google dónde atiende y en qué horarios. En su web, el paciente encuentra los tratamientos y puede pedir un turno sin tener que averiguar primero cómo contactarse.'],
+    preguntas: [
+      ['¿Puedo empezar si todavía no tengo web?', 'Sí. Podemos empezar por tu Perfil de Negocio, si tu negocio reúne las condiciones de Google, y revisar qué página te convendría crear después.'],
+      ['¿Qué resultados puedo medir?', 'Según las herramientas que tengas configuradas, podés revisar clics desde Google, consultas de búsqueda y acciones en tu perfil. El orden de los resultados depende de factores como la relevancia, la distancia y la notoriedad del negocio.'],
+    ],
+  },
   enlace: ['Conocé los QR para reseñas', '/qr-resenas/'], cierreTexto: '¿Cómo encuentran hoy a tu negocio?',
 });
 
 const qr = servicio({ etiqueta: 'QR para reseñas y redes', titulo: 'De tu mostrador', acento: 'a tus reseñas o redes.',
   texto: 'En un escaneo, tus clientes pueden abrir el enlace para dejar una reseña o encontrar las redes de tu negocio.', botonTexto: 'Quiero un QR para mi negocio', tema: 'qr',
   puntos: [['QR de reseñas', 'Llevá a quien te visita directamente al enlace de reseñas de tu negocio.'], ['QR para redes', 'Compartí el perfil o la página que querés que conozcan.'], ['Diseño listo para imprimir', 'Prepará carteles, stickers o tarjetas para la mesa, caja o mostrador.'], ['Enlace para WhatsApp', 'Compartí el mismo destino después de atender.']],
-  enlace: ['Ver menús digitales con QR', '/menu-digital-qr/'], cierreTexto: '¿Qué querés compartir con tu QR?',
+  detalle: {
+    ejemplo: ['Pedí una opinión al terminar la atención', 'Una cafetería puede dejar un cartel junto a la caja para que cualquier cliente que quiera opinar llegue al formulario de Google con un escaneo.'],
+    preguntas: [
+      ['¿Puedo usar un solo QR para reseñas y redes?', 'Sí. Un QR puede abrir una página de enlaces donde el cliente elige entre dejar una reseña o visitar tus redes. Si buscás una sola acción, podés llevarlo directo a ese destino.'],
+      ['¿Qué necesitás para armarlo?', 'El enlace de destino y el lugar donde pensás ponerlo. Eso nos ayuda a elegir el tamaño y el texto que acompañará al QR.'],
+    ],
+  },
+  enlace: ['Ver la página de reseñas y redes de Lapso', rutaEnlaces], cierreTexto: '¿Qué querés compartir con tu QR?',
 });
 
 const integraciones = servicio({ etiqueta: 'Integraciones a medida', titulo: 'Conectá las herramientas', acento: 'que ya usás.',
   texto: 'Definimos qué información necesita pasar de un lugar a otro y armamos un flujo para tu negocio.', botonTexto: 'Contanos qué querés conectar', tema: 'integraciones',
   puntos: [['De la web a WhatsApp', 'Llevá la consulta del cliente al canal en el que atiende tu equipo.'], ['Agenda y atención', 'Conectá las consultas con tus horarios o tu sistema de turnos.'], ['Planillas y notificaciones', 'Transferí información entre herramientas y avisá al equipo cuando necesita intervenir.']],
+  detalle: {
+    ejemplo: ['Pasá una consulta de la web al equipo correcto', 'Un formulario de presupuesto puede registrar cada solicitud en una planilla y avisar a la persona que la atiende. Así el equipo ve los datos que dejó el cliente sin volver a copiarlos.'],
+    preguntas: [
+      ['¿Pueden conectar las herramientas que ya uso?', 'Primero verificamos qué integraciones ofrecen tus herramientas y qué permisos admite tu cuenta. Con eso definimos el flujo y qué pasos quedan a cargo del equipo.'],
+      ['¿Cómo elegimos qué conectar primero?', 'Mostranos un proceso que repetís y dónde se pierden datos o tiempo. Empezamos por un flujo, lo probamos juntos y definimos cómo atender las excepciones.'],
+    ],
+  },
   enlace: ['Ver automatizaciones de WhatsApp', '/automatizacion-whatsapp/'], cierreTexto: 'Contanos cómo trabaja tu equipo hoy.',
 });
 
@@ -336,7 +394,38 @@ const contactoPagina = cabecera({ titulo: 'Hablemos de tu negocio', texto: 'Cont
   `<section class="seccion"><div class="contenedor"><h2>Contacto de Lapso</h2><p class="bajada">San Lorenzo, Paraguay.</p>
   ${filas(Object.entries(redes).map(([nombre, url]) => [nombre, 'Abrí el perfil oficial de Lapso.', url]))}</div></section>`;
 
-const legal = (titulo) => cabecera({ titulo, texto: 'La información de esta página está en preparación.' });
+const privacidad = cabecera({ titulo: 'Privacidad', texto: 'La información de esta página está en preparación.' });
+
+const terminos = cabecera({
+  etiqueta: 'Borrador para revisión', titulo: 'Términos y condiciones',
+  texto: 'Condiciones de uso del sitio de Lapso y de las consultas sobre sus servicios.',
+}) + `<div class="seccion contenedor texto-legal">
+  <section>
+    <h2>1. Quiénes somos</h2>
+    <p>Lapso es una marca de software y automatización de San Lorenzo, Paraguay. En este sitio presentamos nuestros servicios de diseño web, SEO local, menús digitales, integraciones y automatización, además del software AS ADMIN.</p>
+  </section>
+  <section>
+    <h2>2. Uso del sitio y de las demostraciones</h2>
+    <p>Podés consultar la información, abrir las demos y compartir sus enlaces públicos. Los comercios, conversaciones, productos y precios identificados como ejemplos tienen fines ilustrativos. Usá el sitio respetando los derechos de otras personas y el funcionamiento del servicio.</p>
+  </section>
+  <section>
+    <h2>3. Consultas y presupuestos</h2>
+    <p>Los botones de contacto te permiten iniciar una consulta. La contratación se concreta con la aceptación expresa de una propuesta que detalle el alcance, los entregables, el precio, la forma de pago, los plazos y las condiciones de soporte, cambios o cancelación que correspondan.</p>
+  </section>
+  <section>
+    <h2>4. Herramientas externas y acceso a AS ADMIN</h2>
+    <p>Al abrir un enlace de WhatsApp, Google o redes sociales, el uso de esa plataforma se rige por sus propias condiciones. Las integraciones se definen según las funciones y permisos que estén disponibles para cada cuenta. El acceso a AS ADMIN se acuerda por el canal indicado en la página del producto.</p>
+  </section>
+  <section>
+    <h2>5. Materiales y derechos de uso</h2>
+    <p>Podés enlazar las páginas y demos de Lapso. Para reutilizar su marca u otros materiales protegidos, solicitá permiso a su titular cuando corresponda. Si nos entregás contenido para un proyecto, asegurate de contar con los derechos necesarios para usarlo. Los derechos de uso sobre los entregables del proyecto se detallan en la propuesta correspondiente.</p>
+  </section>
+  <section>
+    <h2>6. Contacto y reclamos</h2>
+    <p>Para consultar sobre estas condiciones, solicitar un cambio o comunicar un reclamo, <a class="enlace" href="${esc(contacto())}">escribinos por el canal de contacto de Lapso</a>. Se aplican los derechos y procedimientos previstos por la legislación paraguaya cuando correspondan.</p>
+    <p>Podés consultar la <a class="enlace" href="https://www.bacn.gov.py/leyes-paraguayas/961/ley-n-4868-comercio-electronico">Ley de Comercio Electrónico</a>, el <a class="enlace" href="https://www.mic.gov.py/">Ministerio de Industria y Comercio</a> y la <a class="enlace" href="https://sedeco.gov.py/derechos-del-consumidor/">información sobre derechos del consumidor de SEDECO</a>.</p>
+  </section>
+</div>`;
 
 const redesYResenas = `<section class="enlaces-lapso__panel">
   ${marca()}
@@ -363,8 +452,8 @@ const paginas = [
   ['/integraciones/', 'Integraciones a medida', 'Conectá las herramientas que usa tu negocio con flujos diseñados para tu equipo.', integraciones],
   ['/contacto/', 'Contacto', 'Escribinos para contarnos qué querés mejorar en tu negocio.', contactoPagina],
   [rutaEnlaces, 'Reseñas y redes', 'Dejá tu reseña en Google Maps o encontrá las redes oficiales de Lapso.', redesYResenas, true],
-  ['/privacidad/', 'Privacidad', 'Información de privacidad de Lapso.', legal('Privacidad'), true],
-  ['/terminos/', 'Términos y condiciones', 'Términos y condiciones de Lapso.', legal('Términos y condiciones'), true],
+  ['/privacidad/', 'Privacidad', 'Información de privacidad de Lapso.', privacidad, true],
+  ['/terminos/', 'Términos y condiciones', 'Condiciones de uso del sitio de Lapso y de las consultas sobre sus servicios.', terminos, true],
 ];
 
 await mkdir(salida, { recursive: true });
