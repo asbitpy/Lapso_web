@@ -31,10 +31,45 @@ export const demos = [
 
 export const trabajos = [
   {
+    ancla: 'tesle',
+    titulo: 'TESLE',
+    resumen: 'Presencia digital para un equipo de refrigeración y electricidad que atiende a domicilio en Central.',
+    url: 'https://asbitpy.github.io/Tesle_web/',
+    imagen: 'tesle.jpg',
+    encuadre: 'instalacion',
+    alcance: [
+      ['Diseño web', 'Creamos páginas para aire acondicionado y electricidad, una galería con fotos y videos de sus trabajos y un formulario que arma la consulta para WhatsApp con la ciudad y el servicio.'],
+      ['SEO local', 'Organizamos las páginas por tipo de servicio y zona de atención. Trabajamos su presencia en Google para facilitar que encuentren el negocio cuando buscan un técnico en Central.'],
+      ['Redes sociales', 'Creamos sus perfiles de Facebook e Instagram para mostrar trabajos y dar a los clientes otro canal para conocer al equipo y contactarlo.'],
+    ],
+    enlaces: [
+      ['Ver en Google', 'https://share.google/xmm77EwyKl12gLU2N'],
+      ['Facebook', 'https://www.facebook.com/tesle.py'],
+      ['Instagram', 'https://www.instagram.com/tesle_py/'],
+    ],
+  },
+  {
+    ancla: 'estudio-juridico',
     titulo: 'Estudio Jurídico Blas Santander',
-    resumen: 'Diseño web y SEO local para un estudio jurídico de San Lorenzo. La web presenta las áreas de práctica, la zona de atención y un acceso directo a WhatsApp.',
+    resumen: 'Sitio profesional para un estudio jurídico que atiende en San Lorenzo y el Departamento Central.',
     url: 'https://asbitpy.github.io/Estudio-juridico-Blas-Santander/',
-    imagen: 'estudio-blas-santander.jpg',
+    imagen: 'estudio-blas-santander-retrato.jpg',
+    encuadre: 'retrato',
+    alcance: [
+      ['Diseño web', 'Presentamos al abogado, las áreas de práctica y las preguntas frecuentes. La web ofrece un acceso directo a WhatsApp para iniciar una consulta.'],
+      ['SEO local', 'Trabajamos títulos, descripciones y contenido sobre los servicios y la zona de atención para las búsquedas de abogados en San Lorenzo.'],
+    ],
+  },
+  {
+    ancla: 'ronin',
+    titulo: 'Ronin',
+    resumen: 'Tienda de ropa online, con catálogo de prendas organizado por categorías.',
+    url: 'https://sites.google.com/view/ronin7shoop/inicio',
+    imagen: 'ronin.jpg',
+    textoBoton: 'Ver tienda',
+    alcance: [
+      ['Diseño web para e-commerce', 'Creamos la tienda con una entrada a las categorías y una sección de preguntas frecuentes. Quien llega desde redes puede explorar las prendas desde el celular.'],
+    ],
   },
 ];
 

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Cabin';
+  src: url('./fuentes/cabin-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   --tinta: #1d1d1b;
   --papel: #f2eafa;
@@ -10,7 +18,8 @@
   --muted: #4d4556;
   --ancho: 82rem;
   --margen: clamp(1.125rem, 4vw, 4.25rem);
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fuente-sistema: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: 'Cabin', var(--fuente-sistema);
   color: var(--tinta);
   background: var(--papel);
   line-height: 1.55;
@@ -27,16 +36,16 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--violeta); outl
 .salto { position: absolute; inset: .5rem auto auto .5rem; z-index: 3; transform: translateY(-200%); padding: .75rem 1rem; border-radius: .3rem; background: var(--tinta); color: white; }
 .salto:focus { transform: none; }
 
-h1, h2, h3 { font-weight: 820; text-wrap: balance; line-height: 1.04; letter-spacing: -.042em; }
+h1, h2, h3 { font-weight: 700; text-wrap: balance; line-height: 1.08; letter-spacing: -.025em; }
 h1 { font-size: clamp(2.45rem, 5vw, 5.1rem); }
 h2 { font-size: clamp(2rem, 3.8vw, 3.65rem); }
 h3 { font-size: clamp(1.3rem, 2.3vw, 1.6rem); }
 h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
-.etiqueta { font-weight: 760; font-size: clamp(1rem, 1.55vw, 1.25rem); margin-bottom: .75rem; }
+.etiqueta { font-weight: 600; font-size: clamp(1rem, 1.55vw, 1.25rem); margin-bottom: .75rem; }
 .bajada { font-size: clamp(1rem, 1.8vw, 1.375rem); line-height: 1.45; margin-top: .9rem; max-width: 43rem; }
 .enlace { color: var(--violeta-oscuro); font-weight: 700; }
 .acciones { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.55rem; }
-.boton { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; padding: .65rem 1.06rem; border: 2px solid transparent; border-radius: .35rem; font-weight: 720; line-height: 1.26; text-align: center; text-decoration: none; }
+.boton { display: inline-flex; min-height: 2.875rem; align-items: center; justify-content: center; padding: .65rem 1.06rem; border: 2px solid transparent; border-radius: .35rem; font-weight: 600; line-height: 1.26; text-align: center; text-decoration: none; }
 .boton--primario { background: var(--violeta); color: #fff; }
 .boton--primario:hover { background: var(--violeta-oscuro); }
 .boton--borde { border-color: #bca6df; background: #ffffff87; }
@@ -61,7 +70,7 @@ h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
   background: #116848;
   color: white;
   box-shadow: 0 4px 16px #10251e45;
-  font-weight: 750;
+  font-weight: 700;
   text-decoration: none;
 }
 .whatsapp-flotante span { display: none; }
@@ -73,10 +82,10 @@ h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
 .marca img { width: 3.25rem; aspect-ratio: 1; }
 .encabezado .marca img { mix-blend-mode: multiply; }
 .marca strong, .marca small { display: block; line-height: 1.02; }
-.marca strong { font-weight: 850; letter-spacing: .036em; font-size: 1.75rem; }
+.marca strong { font-family: var(--fuente-sistema); font-weight: 850; letter-spacing: .036em; font-size: 1.75rem; }
 .marca small { font-weight: 700; font-size: .57rem; letter-spacing: .035em; text-transform: uppercase; }
 .nav-escritorio { display: none; }
-.nav-movil summary { cursor: pointer; min-height: 2.75rem; align-content: center; font-weight: 720; }
+.nav-movil summary { cursor: pointer; min-height: 2.75rem; align-content: center; font-weight: 600; }
 .nav-movil nav { position: absolute; inset: 100% 0 auto; display: grid; gap: .45rem; padding: 1rem var(--margen); border-bottom: 1px solid var(--linea); background: var(--papel); }
 .nav-movil nav a:not(.boton) { min-height: 2.75rem; align-content: center; text-decoration: none; font-weight: 700; }
 .nav-movil nav a:not(.boton):hover { text-decoration: underline; }
@@ -127,7 +136,7 @@ h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
 .preguntas h3 { margin-bottom: .65rem; }
 .preguntas details { border-top: 1px solid var(--linea); }
 .preguntas details:last-child { border-bottom: 1px solid var(--linea); }
-.preguntas summary { padding-block: .7rem; cursor: pointer; font-weight: 740; }
+.preguntas summary { padding-block: .7rem; cursor: pointer; font-weight: 700; }
 .preguntas summary::marker { color: var(--violeta-oscuro); }
 .preguntas details p { padding: 0 0 .9rem 1.15rem; color: var(--muted); }
 .texto-legal { max-width: 46rem; }
@@ -138,7 +147,7 @@ h1 span, h2 span, .etiqueta { color: var(--violeta-oscuro); }
 .filas { display: grid; gap: 0 2rem; }
 .fila { display: grid; min-width: 0; align-content: center; padding: .85rem .7rem .85rem 1rem; border-bottom: 1px solid var(--linea); text-decoration: none; position: relative; }
 .fila::before, .pasos li::before { content: ''; width: .23rem; height: 1.65rem; background: var(--violeta); position: absolute; inset: .95rem auto auto 0; }
-.fila strong, .pasos strong { font-size: clamp(1.125rem, 2vw, 1.44rem); line-height: 1.2; font-weight: 770; }
+.fila strong, .pasos strong { font-size: clamp(1.125rem, 2vw, 1.44rem); line-height: 1.2; font-weight: 700; }
 .fila span, .pasos span, .muestra p { margin-top: .28rem; color: var(--muted); }
 a.fila:hover, a.fila:focus-visible { background: #e3d2f8; }
 a.fila:hover strong { text-decoration: underline; }
@@ -159,11 +168,13 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 .muestra { min-width: 0; }
 .muestra__visual { display: block; margin-bottom: .8rem; border-radius: .45rem; overflow: hidden; text-decoration: none; }
 .muestra__visual img, .muestra__referencia { aspect-ratio: 30 / 17; object-fit: cover; object-position: center top; }
+.muestra__visual--retrato img { object-position: center 20%; }
+.muestra__visual--instalacion img { object-position: center 45%; }
 .muestra__visual:hover { outline: 2px solid var(--violeta); outline-offset: 2px; }
 .muestra .enlace { display: inline-flex; min-height: 2.75rem; align-items: center; }
 .muestra__referencia { display: flex; flex-direction: column; justify-content: space-between; padding: 1.1rem; background: #2b2636; color: white; }
 .muestra__referencia small { letter-spacing: .1em; }
-.muestra__referencia p { color: white; font-weight: 750; line-height: 1.13; font-size: clamp(1.35rem, 2.5vw, 2.35rem); }
+.muestra__referencia p { color: white; font-weight: 700; line-height: 1.13; font-size: clamp(1.35rem, 2.5vw, 2.35rem); }
 .muestra__referencia--cafeteria { background: #442e23; }
 .muestra__referencia--salon { background: #252421; }
 .muestra__referencia--clinica { background: #283453; }
@@ -171,9 +182,18 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 .muestra__referencia--quinta { background: #174a38; }
 .muestra__referencia--panaderia { background: #553924; }
 
+.caso { display: grid; gap: 1.2rem; padding-block: clamp(1.5rem, 4vw, 2.8rem); border-bottom: 1px solid var(--linea); }
+.caso .muestra__visual { margin: 0; align-self: start; }
+.caso h3 { font-size: clamp(1.6rem, 3.5vw, 2.65rem); }
+.caso__resumen { margin-top: .5rem; font-size: 1.1rem; color: var(--muted); }
+.caso__alcance { display: grid; gap: .75rem; margin: 1rem 0 0; }
+.caso__alcance dt { font-weight: 700; }
+.caso__alcance dd { margin: .1rem 0 0; color: var(--muted); }
+.caso .acciones { margin-top: 1.15rem; }
+
 .selector { margin-top: 1.55rem; }
 .selector__opciones { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--linea); gap: .7rem; }
-.selector__opciones a { display: grid; place-items: center; min-height: 2.75rem; padding-inline: .6rem; border-bottom: .18rem solid transparent; font-weight: 710; text-decoration: none; }
+.selector__opciones a { display: grid; place-items: center; min-height: 2.75rem; padding-inline: .6rem; border-bottom: .18rem solid transparent; font-weight: 600; text-decoration: none; }
 .selector__opciones a[aria-current], .selector__opciones a:hover { color: var(--violeta-oscuro); border-color: var(--violeta); background: #f1e6fb; }
 .selector__panel { margin-top: 1rem; }
 .chat { max-width: 44rem; background: #e8ddf9; border-radius: .5rem; padding: clamp(1rem, 3vw, 2rem); }
@@ -248,9 +268,10 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 
 @media (min-width: 55rem) {
   .detalle-servicio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
+  .caso { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.7rem, 4vw, 3.5rem); }
   .nav-movil { display: none; }
   .nav-escritorio { display: flex; gap: clamp(.8rem, 2.7vw, 2.5rem); align-items: center; }
-  .nav-escritorio a:not(.boton) { text-decoration: none; font-weight: 720; display: inline-flex; min-height: 2.75rem; align-items: center; }
+  .nav-escritorio a:not(.boton) { text-decoration: none; font-weight: 600; display: inline-flex; min-height: 2.75rem; align-items: center; }
   .nav-escritorio a:not(.boton):hover, .nav-escritorio a[aria-current] { text-decoration: underline; text-decoration-color: var(--violeta); text-decoration-thickness: .18rem; }
   .hero__rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr); align-items: stretch; gap: 1.3rem; }
   .hero h1 { font-size: clamp(2.65rem, 4.65vw, 4.6rem); }
@@ -265,6 +286,7 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 }
 
 .carta-demo {
+  font-family: var(--fuente-sistema);
   --cafe-tinta: #2f2420;
   --cafe-papel: #fff9ed;
   --cafe-oliva: #3b4a34;
@@ -287,7 +309,7 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 .carta-demo__marca { font: 700 clamp(1.35rem, 4.5vw, 1.8rem)/1.2 Georgia, serif; }
 .carta-demo__barra a { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--cafe-oliva); font-weight: 700; }
 .carta-demo__portada { display: grid; gap: 1.3rem; align-items: center; padding-block: 1.9rem 1.55rem; }
-.carta-demo :is(h1, h2) { font-family: Georgia, serif; letter-spacing: -.033em; }
+.carta-demo :is(h1, h2) { font-family: Georgia, serif; font-weight: 820; line-height: 1.04; letter-spacing: -.033em; }
 .carta-demo h1 { font-size: clamp(2.8rem, 7.1vw, 5.8rem); }
 .carta-demo h2 { font-size: clamp(1.9rem, 5vw, 3.2rem); }
 .carta-demo__portada p { margin-block: .75rem 1rem; font-size: 1.13rem; }

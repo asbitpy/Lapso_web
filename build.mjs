@@ -204,12 +204,28 @@ function detalleServicio({ ejemplo, preguntas }) {
 function muestras(elementos) {
   return `<div class="muestras">${elementos.map((item) => {
     const archivo = item.imagen ?? `demo-${item.id}.webp`;
+    const destino = item.ancla ? `/portafolio/#${item.ancla}` : item.url;
+    const accion = item.ancla ? 'Ver proyecto' : 'Ver demo';
     const visual = existsSync(join(publicos, 'img', archivo))
       ? foto(archivo, '', 'width="600" height="340" loading="lazy"')
       : `<div class="muestra__referencia muestra__referencia--${esc(item.id ?? 'cafe')}"><small>${esc(item.marca ?? item.titulo)}</small><p>${esc(item.destacado ?? item.resumen)}</p></div>`;
-    return `<article class="muestra"><a class="muestra__visual" href="${esc(item.url)}" aria-label="Abrir la web de ${esc(item.titulo.toLowerCase())}">${visual}</a>
-      <h3>${esc(item.titulo)}</h3><p>${esc(item.resumen)}</p><a class="enlace" href="${esc(item.url)}" aria-label="Ver ${item.id ? 'demo' : 'trabajo'} de ${esc(item.titulo.toLowerCase())}">${item.id ? 'Ver demo' : 'Ver trabajo'}</a></article>`;
+    const clase = item.encuadre ? ` muestra__visual--${esc(item.encuadre)}` : '';
+    return `<article class="muestra"><a class="muestra__visual${clase}" href="${esc(destino)}" aria-label="${accion} de ${esc(item.titulo)}">${visual}</a>
+      <h3>${esc(item.titulo)}</h3><p>${esc(item.resumen)}</p><a class="enlace" href="${esc(destino)}" aria-label="${accion} de ${esc(item.titulo)}">${accion}</a></article>`;
   }).join('')}</div>`;
+}
+
+function mostrarTrabajos(elementos) {
+  return `<div class="casos">${elementos.map(({ ancla, titulo, resumen, url, imagen, encuadre, alcance, textoBoton = 'Ver web', enlaces = [] }) => `
+    <article class="caso" id="${esc(ancla)}" aria-labelledby="titulo-${esc(ancla)}">
+      <a class="muestra__visual${encuadre ? ` muestra__visual--${esc(encuadre)}` : ''}" href="${esc(url)}" aria-label="${esc(textoBoton)} de ${esc(titulo)}">
+        ${foto(imagen, '', 'width="750" height="425" loading="lazy"')}
+      </a>
+      <div><h3 id="titulo-${esc(ancla)}">${esc(titulo)}</h3><p class="caso__resumen">${esc(resumen)}</p>
+        <dl class="caso__alcance">${alcance.map(([servicio, detalle]) => `<div><dt>${esc(servicio)}</dt><dd>${esc(detalle)}</dd></div>`).join('')}</dl>
+        <div class="acciones">${boton(textoBoton, url)}${enlaces.map(([etiqueta, enlace]) => boton(etiqueta, enlace, 'borde')).join('')}</div>
+      </div>
+    </article>`).join('')}</div>`;
 }
 
 function panelEscritorio(cargando = 'lazy') {
@@ -232,7 +248,7 @@ const home = cabecera({
   ${pasos([['Te encuentran', 'Ven tu salón en Google.'], ['Te escriben', 'Consultan por WhatsApp.'], ['Agendás el turno', 'Lo gestionás desde AS ADMIN.']])}</div></section>
   <section class="seccion seccion--tinta"><div class="contenedor"><p class="etiqueta">AS ADMIN</p><div class="seccion__titulo"><div><h2>Gestioná tu negocio<br>desde un solo lugar.</h2><p class="bajada">Turnos, clientes, pedidos, stock, caja y gastos.</p></div>${boton('Conocé AS ADMIN', '/as-admin/')}</div>
   ${panelEscritorio()}</div></section>
-  <section class="seccion"><div class="contenedor"><div class="seccion__titulo"><h2>Webs que podés explorar</h2><a class="enlace" href="/portafolio/">Ver todo el portafolio</a></div>
+  <section class="seccion"><div class="contenedor"><div class="seccion__titulo"><h2>Trabajos de Lapso</h2><a class="enlace" href="/portafolio/">Ver todo el portafolio</a></div>
   ${muestras([...trabajos, ...demos].slice(0, 3))}</div></section>` + cierre('Contanos qué querés mejorar en tu negocio.');
 
 const producto = `<section class="seccion seccion--tinta producto"><div class="contenedor"><p class="etiqueta">AS ADMIN</p>
@@ -287,8 +303,8 @@ const automatizacion = cabecera({
   ],
 }) + cierre('¿Qué te preguntan todos los días?', undefined, 'automatizacion');
 
-const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá trabajos de diseño web y SEO, y demos para distintos rubros.' }) +
-  (trabajos.length ? `<section class="seccion" id="trabajos"><div class="contenedor"><h2>Trabajos reales</h2>${muestras(trabajos)}</div></section>` : '') +
+const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Conocé lo que hicimos para negocios que ofrecen servicios, atienden consultas y venden online.' }) +
+  (trabajos.length ? `<section class="seccion" id="trabajos"><div class="contenedor"><h2>Trabajos reales</h2>${mostrarTrabajos(trabajos)}</div></section>` : '') +
   `<section class="seccion seccion--lila"><div class="contenedor"><h2>Demos propias</h2><p class="bajada">Creamos estas demos cuando Lapso todavía se llamaba AS BIT.</p>${muestras(demos)}</div></section>` +
   cierre('¿Te imaginás una web así para tu negocio?', undefined, 'portafolio');
 
@@ -446,7 +462,7 @@ const paginas = [
   ['/', 'Diseño web, SEO local y automatización en Paraguay', 'Lapso desarrolla sitios web, menús QR, automatización de WhatsApp y AS ADMIN para negocios de Paraguay.', home],
   ['/as-admin/', 'AS ADMIN', 'Software de gestión de turnos, ventas, stock y gastos para pequeños negocios y emprendedores.', producto],
   ['/automatizacion-whatsapp/', 'Automatización de WhatsApp', 'Respondé consultas, agendá turnos y conectá tu web con WhatsApp.', automatizacion],
-  ['/portafolio/', 'Portafolio de diseño web y SEO', 'Explorá trabajos de Lapso, incluido el sitio y el SEO local del Estudio Jurídico Blas Santander, además de demos para distintos rubros.', portfolio],
+  ['/portafolio/', 'Portafolio de diseño web y SEO', 'Conocé el trabajo de Lapso en la web, el SEO y las redes de TESLE, la web del Estudio Jurídico Blas Santander y la tienda online de Ronin.', portfolio],
   ['/menu-digital-qr/', 'Menú digital con QR', 'Creá una carta digital para tu cafetería o restaurante y compartila por QR.', menuDigital],
   [rutaCartaDemo, 'Café San Lorenzo · Carta de demostración', 'Explorá una carta de demostración de Lapso con cafés, pastelería, bebidas y precios en guaraníes.', cartaDemo, true],
   ['/diseno-web/', 'Diseño web', 'Páginas de servicios, landings y catálogos para negocios de Paraguay.', web],
