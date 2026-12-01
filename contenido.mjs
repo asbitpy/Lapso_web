@@ -53,8 +53,7 @@ export const trabajos = [
     titulo: 'Estudio Jurídico Blas Santander',
     resumen: 'Sitio profesional para un estudio jurídico que atiende en San Lorenzo y el Departamento Central.',
     url: 'https://asbitpy.github.io/Estudio-juridico-Blas-Santander/',
-    imagen: 'estudio-blas-santander-retrato.jpg',
-    encuadre: 'retrato',
+    imagen: 'estudio-blas-santander-portada.jpg',
     alcance: [
       ['Diseño web', 'Presentamos al abogado, las áreas de práctica y las preguntas frecuentes. La web ofrece un acceso directo a WhatsApp para iniciar una consulta.'],
       ['SEO local', 'Trabajamos títulos, descripciones y contenido sobre los servicios y la zona de atención para las búsquedas de abogados en San Lorenzo.'],

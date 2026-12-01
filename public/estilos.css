@@ -168,7 +168,6 @@ figcaption { color: var(--muted); font-size: .91rem; margin-top: .35rem; }
 .muestra { min-width: 0; }
 .muestra__visual { display: block; margin-bottom: .8rem; border-radius: .45rem; overflow: hidden; text-decoration: none; }
 .muestra__visual img, .muestra__referencia { aspect-ratio: 30 / 17; object-fit: cover; object-position: center top; }
-.muestra__visual--retrato img { object-position: center 20%; }
 .muestra__visual--instalacion img { object-position: center 45%; }
 .muestra__visual:hover { outline: 2px solid var(--violeta); outline-offset: 2px; }
 .muestra .enlace { display: inline-flex; min-height: 2.75rem; align-items: center; }
