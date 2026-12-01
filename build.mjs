@@ -13,6 +13,7 @@ const sitio = direccion ? new URL(direccion) : null;
 const rutaBase = sitio?.pathname.replace(/\/+$/, '') ?? '';
 const urlPublica = sitio ? sitio.origin + rutaBase : '';
 const rutaImagenes = githubPages ? '/public/img/' : '/img/';
+const rutaCartaDemo = '/carta-demo/';
 
 function htmlParaPages(html) {
   // Pages sirve el HTML de la raíz y los recursos desde la carpeta public/.
@@ -118,6 +119,7 @@ const imagenesParaCompartir = {
   '/as-admin/': 'as-admin-escritorio.jpg',
   '/automatizacion-whatsapp/': 'salon.jpg',
   '/menu-digital-qr/': 'cafe.jpg',
+  [rutaCartaDemo]: 'carta-portada.jpg',
 };
 
 function datosDeLapso() {
@@ -136,22 +138,26 @@ function datosDeLapso() {
 }
 
 function pagina(ruta, titulo, descripcion, contenido, borrador = false) {
+  const esCarta = ruta === rutaCartaDemo;
   const indexable = Boolean(urlPublica) && !borrador;
   const imagen = imagenesParaCompartir[ruta];
   const urlPagina = esc(urlPublica + ruta);
-  const metaPagina = indexable ? `<link rel="canonical" href="${urlPagina}">
-<meta property="og:url" content="${urlPagina}">
+  const robots = indexable ? `<link rel="canonical" href="${urlPagina}">` : '<meta name="robots" content="noindex">';
+  const metaCompartir = urlPublica && (indexable || esCarta) ? `\n<meta property="og:url" content="${urlPagina}">
 <meta property="og:image" content="${esc(urlPublica + rutaImagenes + (imagen ?? 'simbolo-violeta.jpg'))}">
-<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">` : '<meta name="robots" content="noindex">';
+<meta name="twitter:card" content="${imagen ? 'summary_large_image' : 'summary'}">` : '';
+  const principal = `<main id="contenido">${contenido}</main>`;
+  const cuerpo = esCarta ? `<a class="salto" href="#lista-carta">Ir a la carta</a>${principal}` :
+    `${encabezado(ruta)}${whatsappFlotante(temasPorPagina[ruta])}${principal}${pie()}`;
   return `<!doctype html>
 <html lang="es-PY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)} | Lapso</title><meta name="description" content="${esc(descripcion)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Lapso"><meta property="og:locale" content="es_PY">
 <meta property="og:title" content="${esc(titulo)} | Lapso"><meta property="og:description" content="${esc(descripcion)}">
-${metaPagina}${indexable && ruta === '/' ? `\n${datosDeLapso()}` : ''}
+${robots}${metaCompartir}${indexable && ruta === '/' ? `\n${datosDeLapso()}` : ''}
 <link rel="icon" type="image/jpeg" href="/img/simbolo-violeta.jpg"><link rel="stylesheet" href="/estilos.css">
-<script type="module" src="/interacciones.js"></script></head><body>
-${encabezado(ruta)}${whatsappFlotante(temasPorPagina[ruta])}<main id="contenido">${contenido}</main>${pie()}
+<script type="module" src="/interacciones.js"></script></head><body${esCarta ? ' class="carta-demo"' : ''}>
+${cuerpo}
 </body></html>`;
 }
 
@@ -260,19 +266,35 @@ const portfolio = cabecera({ titulo: 'Portafolio', texto: 'Explorá las webs que
 
 function mostrarCarta() {
   return `<div class="selector" data-selector><div class="selector__opciones">${carta.map(({ titulo, id }) => `<a href="#${id}" data-opcion>${titulo}</a>`).join('')}</div>
-    ${carta.map(({ productos, id }) => `<section id="${id}" class="selector__panel carta" data-panel aria-label="${id}">${productos.map(([nombre, detalle, precio], i) => {
+    ${carta.map(({ productos, id, titulo }) => `<section id="${id}" class="selector__panel carta" data-panel aria-label="${esc(titulo)}">${productos.map(([nombre, detalle, precio], i) => {
       const archivo = `carta-${id}-${i}.jpg`;
       const imagen = existsSync(join(publicos, 'img', archivo)) ? foto(archivo, nombre, 'width="640" height="427" loading="lazy"') : '';
       return `<article class="carta__item">${imagen}<div><h3>${nombre}</h3><p>${detalle}</p><strong>Gs. ${precio}</strong></div></article>`;
     }).join('')}</section>`).join('')}</div>`;
 }
 
+const cartaDemo = `<header class="carta-demo__barra"><div class="carta-demo__contenedor">
+  <p class="carta-demo__marca">Café San Lorenzo</p><a href="/menu-digital-qr/">Demo de Lapso</a>
+</div></header>
+<section class="carta-demo__portada carta-demo__contenedor">
+  <div><h1>Nuestra carta</h1><p>Cafés, pastelería y bebidas para tu próxima pausa.</p><a class="carta-demo__boton" href="#lista-carta">Explorá la carta</a></div>
+  ${foto('carta-portada.jpg', 'Café y croissant sobre una mesa de madera.', 'width="1120" height="747" fetchpriority="high"')}
+</section>
+<section class="carta-demo__contenedor carta-demo__lista" id="lista-carta">
+  <h2>Elegí una categoría</h2><p>Productos y precios de ejemplo en guaraníes.</p>${mostrarCarta()}
+</section>
+<footer class="carta-demo__pie"><div class="carta-demo__contenedor">
+  <p>Carta de demostración creada por <a href="/">Lapso</a>.</p>
+  <a class="carta-demo__boton" href="${esc(contacto('menu'))}">Quiero una carta como esta</a>
+</div></footer>`;
+
 const menuDigital = cabecera({
   etiqueta: 'Menú digital con QR', titulo: 'Tu carta, lista', acento: 'para escanear.',
   texto: 'Mostrá tus productos, fotos y precios. Actualizá tu carta sin volver a imprimir.',
-  acciones: boton('Ver carta de ejemplo', '#carta-de-ejemplo'),
+  acciones: boton('Ver carta de ejemplo', rutaCartaDemo),
   visual: `${foto('cafe.jpg', 'Carta digital de una cafetería en pantalla y cartel con QR ilustrativo.', 'width="1536" height="1024" fetchpriority="high"')}<span class="hero__pie">QR ilustrativo</span>`,
-}) + `<section class="seccion seccion--linea" id="carta-de-ejemplo"><div class="contenedor"><h2>Explorá una carta de ejemplo</h2><p class="bajada">Café San Lorenzo · Productos y precios ilustrativos.</p>${mostrarCarta()}</div></section>
+}) + `<section class="seccion seccion--linea" id="carta-de-ejemplo"><div class="contenedor"><h2>Explorá una carta de ejemplo</h2><p class="bajada">Café San Lorenzo · Productos y precios ilustrativos.</p>${mostrarCarta()}
+  <div class="acciones">${boton('Abrí la carta completa', rutaCartaDemo, 'borde')}<a class="boton boton--borde" href="/img/qr-carta-demo.png" download>Descargá el QR de prueba</a></div></div></section>
   <section class="seccion seccion--lila"><div class="contenedor"><h2>Qué incluye tu carta</h2>${pasos([
     ['Carta para celular', 'Organizá tus productos por categoría y actualizá los precios.'], ['QR para tu local', 'Compartí el enlace desde la mesa, el mostrador o tu vitrina.'], ['Integración con tu web', 'Mostrá la misma carta dentro de tu sitio o compartila por WhatsApp.'],
   ])}</div></section>` + cierre('¿Querés una carta digital para tu local?', undefined, 'menu');
@@ -319,6 +341,7 @@ const paginas = [
   ['/automatizacion-whatsapp/', 'Automatización de WhatsApp', 'Respondé consultas, agendá turnos y conectá tu web con WhatsApp.', automatizacion],
   ['/portafolio/', 'Portafolio de diseño web', 'Explorá las seis demos propias de Lapso para cafeterías, salones, clínicas, alojamientos y panaderías.', portfolio],
   ['/menu-digital-qr/', 'Menú digital con QR', 'Creá una carta digital para tu cafetería o restaurante y compartila por QR.', menuDigital],
+  [rutaCartaDemo, 'Café San Lorenzo · Carta de demostración', 'Explorá una carta de demostración de Lapso con cafés, pastelería, bebidas y precios en guaraníes.', cartaDemo, true],
   ['/diseno-web/', 'Diseño web', 'Páginas de servicios, landings y catálogos para negocios de Paraguay.', web],
   ['/seo-local/', 'SEO local', 'Presencia en Google y en tu web para negocios de Paraguay.', seo],
   ['/qr-resenas/', 'QR para reseñas y redes', 'QR con el enlace de reseñas de Google o redes de tu local.', qr],

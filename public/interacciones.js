@@ -22,7 +22,7 @@ for (const selector of document.querySelectorAll('[data-selector]')) {
 }
 
 const menuMovil = document.querySelector('.nav-movil');
-for (const enlace of menuMovil.querySelectorAll('a')) {
+for (const enlace of menuMovil?.querySelectorAll('a') ?? []) {
   enlace.addEventListener('click', () => { menuMovil.open = false; });
 }
 
